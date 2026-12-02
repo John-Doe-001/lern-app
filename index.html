@@ -333,7 +333,7 @@ function kidView(app){
   const wallet=`<div class="wallet"><span class="big">★ ${n} Sterne</span>${b?`<span>Dein Abzeichen: <b>${b[1]}</b></span>`:''}
     ${nb?`<div class="meter" aria-hidden="true"><i style="width:${Math.round(100*(n-prevB)/(nb[0]-prevB))}%;background:var(--star)"></i></div><span class="muted">Noch ${nb[0]-n} Sterne bis „${nb[1]}“</span>`:'<span class="muted">Du hast alle Abzeichen!</span>'}</div>`;
   const grp={};UEB[S.kid].forEach(t=>(grp[t.grp]=grp[t.grp]||[]).push(t));
-  const ueb=['akt','emp','sa','fit','neu','later'].filter(g=>grp[g]).map(g=>`<div class="section"><span class="fach">${GRP[g]}</span>${grp[g].map(t=>{
+  const ueb=['probe','akt','emp','sa','fit','neu','later'].filter(g=>grp[g]).map(g=>`<div class="section"><span class="fach">${GRP[g]}</span>${grp[g].map(t=>{
     const u=peekU(S.kid,t.id);
     const right=u&&u.total?`<span class="lvl">Stufe ${u.lvl}<span class="lvlbar">${[1,2,3].map(i=>`<i class="${i<=u.lvl?'on':''}"></i>`).join('')}</span></span>`:'<span class="pill open">Neu</span>';
     return `<button class="topic" data-u="${t.id}"><span class="t"><b>${t.titel}</b><span class="muted">${t.kurz}</span><span class="tag">${t.fach}</span></span>${right}</button>`}).join('')}</div>`).join('');
@@ -1924,6 +1924,122 @@ UEB.leonie.push({id:'u-diagramm',gen:'diagramm',fach:'IT',titel:'Diagramme',kurz
 
 /* Wochenauswertung 29.11.: Debatte und Diagramme sitzen (10/10) */
 for(const id of ['u-debatte','u-diagramm'])(UEB.leonie.find(t=>t.id===id)||{}).grp='fit';
+/* ---------- Leonie Physik: Trägheit und Masse (Heft „3 - Trägheit“) ---------- */
+const TR_A=[
+ ['Wie lautet der Trägheitssatz?','Wirkt keine Kraft bzw. wirken Kräfte im Gleichgewicht auf einen Körper, so bleibt er in Ruhe oder bewegt sich geradlinig gleich schnell weiter.',['Wirkt keine Kraft auf einen Körper, so wird er von selbst immer langsamer.','Ein Körper bewegt sich nur so lange, wie eine Kraft auf ihn wirkt.','Wirkt keine Kraft auf einen Körper, so fällt er immer nach unten.']],
+ ['Wie nennt man das Verhalten, in Ruhe zu bleiben oder sich gleichförmig weiterzubewegen?','Trägheit',['Reibung','Wechselwirkung','Gewichtskraft']],
+ ['Welche Körper sind träge?','jeder Körper',['nur schwere Körper','nur Körper, die sich bewegen','nur feste Körper, keine Flüssigkeiten']],
+ ['Versuch: Ein Wagen mit einem Klotz darauf fährt gegen ein Hindernis. Was passiert mit dem Klotz?','Er kippt nach vorne.',['Er kippt nach hinten.','Er bleibt einfach stehen.','Er springt nach oben.']],
+ ['Versuch: Der Wagen mit dem Klotz fährt ruckartig an. Was passiert mit dem Klotz?','Er fällt nach hinten um.',['Er fällt nach vorne um.','Er bleibt stehen.','Er rutscht zur Seite.']],
+ ['Warum kippt der Klotz nach vorne, wenn der Wagen gegen das Hindernis fährt?','Auf den Wagen wirkt eine Kraft, auf den Klotz nicht. Der Klotz bewegt sich weiter.',['Das Hindernis zieht den Klotz an.','Auf den Klotz wirkt eine Kraft nach vorne.','Der Klotz ist leichter als der Wagen.']],
+ ['Warum fällt der Klotz beim ruckartigen Anfahren nach hinten um?','Auf den Wagen wirkt eine Kraft, auf den Klotz nicht. Der Klotz bleibt in Ruhe.',['Der Fahrtwind drückt ihn nach hinten.','Auf den Klotz wirkt eine Kraft nach hinten.','Der Wagen stößt ihn nach hinten.']],
+ ['Ein Körper bewegt sich und es wirkt keine Kraft auf ihn. Wie bewegt er sich weiter?','geradlinig und gleich schnell',['immer langsamer, bis er stehen bleibt','immer schneller','auf einer Kurve']],
+ ['Ein Körper liegt still, die Kräfte auf ihn sind im Gleichgewicht. Was passiert?','Er bleibt in Ruhe.',['Er setzt sich von selbst in Bewegung.','Er wird immer schneller.','Er verformt sich.']],
+ ['Was bewirken Rückhalte- und Aufprallschutzsysteme im Verkehr?','Sie verhindern Verletzungen und schützen uns.',['Sie machen das Auto schneller.','Sie sparen Benzin.','Sie heben die Trägheit auf.']]];
+const TR_B=[
+ ['Ein Auto fährt auf ein Hindernis auf. Was hält dich auf dem Sitz zurück?','der Sicherheitsgurt',['die Nackenstütze','die Sitzheizung','der Blinker']],
+ ['Ein Auto fährt von hinten auf dein Auto auf. Was schützt Kopf und Nacken?','die Nackenstütze',['der Sicherheitsgurt am Bauch','die Ladungssicherung','der Scheibenwischer']],
+ ['Was schützt dich vor dem Aufprall auf Lenkrad oder Armaturenbrett?','der Airbag',['die Nackenstütze','der Rückspiegel','die Hupe']],
+ ['Warum muss Ladung im Auto gesichert werden?','Bei starkem Bremsen „fliegt“ sie wegen ihrer Trägheit nach vorn.',['Damit sie nicht schwerer wird.','Weil sie sonst nach hinten gezogen wird.','Damit das Auto schneller fährt.']],
+ ['Ein Bus bremst stark. Was passiert mit den stehenden Fahrgästen?','Sie fallen nach vorne, weil sie sich wegen ihrer Trägheit weiterbewegen.',['Sie fallen nach hinten, weil der Bus sie zurückzieht.','Nichts, weil sie sich festhalten müssen.','Sie werden nach vorne gezogen, weil der Fahrer bremst.']],
+ ['Ein Bus fährt ruckartig an. Was passiert mit den stehenden Fahrgästen?','Sie fallen nach hinten, weil sie wegen ihrer Trägheit in Ruhe bleiben.',['Sie fallen nach vorne, weil der Bus sie mitnimmt.','Nichts passiert.','Sie werden nach hinten gedrückt, weil der Fahrtwind wirkt.']],
+ ['Ein Auto beschleunigt stark. Was spürst du?','Du wirst in den Sitz gedrückt.',['Du fällst nach vorne.','Du wirst leichter.','Gar nichts.']],
+ ['Tischdecken-Trick: Man zieht die Decke ruckartig weg, das Geschirr bleibt stehen. Warum?','Das Geschirr ist träge und bleibt in Ruhe.',['Das Geschirr ist zu schwer zum Bewegen.','Der Tisch hält das Geschirr magnetisch fest.','Die Decke drückt das Geschirr nach unten.']],
+ ['Beim Radfahren blockiert plötzlich das Vorderrad. Was passiert mit dem Fahrer?','Er fliegt nach vorne über den Lenker, weil er sich weiterbewegt.',['Er fällt nach hinten vom Rad.','Er bleibt sicher sitzen.','Er wird in den Sattel gedrückt.']],
+ ['Ein Auto fährt schnell in eine Kurve. Eine Flasche auf dem Sitz rutscht nach außen. Warum?','Sie will sich geradlinig weiterbewegen.',['Die Kurve zieht sie nach außen.','Sie wird schwerer.','Der Fahrtwind schiebt sie.']],
+ ['Ein lockerer Hammerkopf wird festgemacht, indem man den Stiel kräftig auf den Boden stößt. Warum rutscht der Kopf weiter auf den Stiel?','Der Stiel wird gestoppt, der Hammerkopf bewegt sich wegen seiner Trägheit weiter.',['Der Boden drückt den Kopf nach unten.','Der Stiel wird beim Stoß länger.','Der Kopf wird vom Boden angezogen.']]];
+const MA=[
+ ['Was gibt die Masse eines Körpers an?','wie schwer und wie träge er ist',['wie groß er ist','wie schnell er ist','wie warm er ist']],
+ ['Welches Formelzeichen hat die Masse?','m',['M','F','g']],
+ ['Welche Einheit hat die Masse?','Kilogramm (kg)',['Newton (N)','Meter (m)','Liter (l)']],
+ ['Was bedeutet [m] = 1 kg?','Die Einheit der Masse ist ein Kilogramm.',['Die Masse ist immer 1 kg.','m steht für Meter.','1 kg ist das Formelzeichen.']],
+ ['Wovon hängt die Masse eines Körpers ab?','von der Menge und dem Material',['vom Ort, an dem er ist','von seiner Farbe','von seiner Geschwindigkeit']],
+ ['Was bedeutet „die Masse ist ortsunabhängig“?','Ein Körper hat an jedem Ort dieselbe Masse.',['Die Masse ist auf dem Mond kleiner.','Die Masse ändert sich mit der Höhe.','Die Masse hängt vom Land ab.']],
+ ['Welche zwei Eigenschaften hat jeder Körper?','Er ist träge und er ist schwer.',['Er ist hart und er ist kalt.','Er ist elastisch und er ist plastisch.','Er ist magnetisch und er ist schwer.']],
+ ['Was bedeutet „Jeder Körper ist schwer“?','Auf alle Körper wirkt die Gewichtskraft.',['Alle Körper wiegen mehr als 1 kg.','Alle Körper sind schwer zu tragen.','Auf alle Körper wirkt die Reibungskraft.']],
+ ['Womit misst man die Masse?','mit einer Waage',['mit einem Kraftmesser','mit einem Messzylinder','mit einem Lineal']],
+ ['Wie funktioniert eine Balkenwaage?','Sie vergleicht die Masse mit bekannten Massestücken.',['Man liest die Masse direkt auf einem Display ab.','Sie misst die Länge des Körpers.','Sie misst die Geschwindigkeit.']],
+ ['Was ist der Vorteil einer elektronischen Waage?','Man kann die Masse direkt ablesen.',['Man braucht immer Massestücke.','Sie misst die Kraft in Newton.','Sie funktioniert nur auf dem Mond.']]];
+const MA_C=[
+ ['Ein Astronaut hat auf der Erde eine Masse von 80 kg. Welche Masse hat er auf dem Mond?','80 kg',['ungefähr 13 kg','0 kg','480 kg'],'Die Masse ist ortsunabhängig. Auf dem Mond ist nur die <b>Gewichtskraft</b> kleiner (etwa ein Sechstel), die Masse bleibt <b>80 kg</b>.'],
+ ['Welcher Einkaufswagen ist träger: ein voller oder ein leerer?','der volle',['der leere','beide gleich','das hängt vom Ort ab'],'Je größer die Masse, desto träger ist ein Körper. Der volle Wagen hat mehr Masse, deshalb ist er schwerer anzuschieben und schwerer abzubremsen.'],
+ ['Was hat die größere Masse: 1 kg Eisen oder 1 kg Federn?','beide gleich',['das Eisen','die Federn','das kann man nicht sagen'],'1 kg ist 1 kg. Die Federn brauchen nur viel mehr Platz (größeres Volumen).'],
+ ['Ein Stein wird von Bayern an den Nordpol gebracht. Was passiert mit seiner Masse?','Sie bleibt gleich.',['Sie wird größer.','Sie wird kleiner.','Sie wird null.'],'Die Masse ist ortsunabhängig: ein Körper hat an jedem Ort dieselbe Masse.'],
+ ['Zwei gleich große Würfel, einer aus Holz, einer aus Eisen. Welcher hat die größere Masse?','der Eisenwürfel',['der Holzwürfel','beide gleich','der, der weiter oben liegt'],'Die Masse hängt von der Menge <b>und dem Material</b> ab. Gleiche Größe, aber Eisen ist ein „schwereres“ Material.'],
+ ['Warum ist ein voll beladener Lkw schwerer abzubremsen als ein leerer?','Er hat eine größere Masse und ist deshalb träger.',['Er hat mehr Luft in den Reifen.','Er fährt immer schneller.','Seine Bremsen sind schlechter.'],'Masse gibt an, wie <b>träge</b> ein Körper ist. Mehr Masse, mehr Trägheit.'],
+ ['Welche Größe misst ein Kraftmesser (Federkraftmesser)?','die Kraft in Newton',['die Masse in Kilogramm','die Länge in Meter','die Zeit in Sekunden'],'Die Masse misst man mit der Waage (kg), die Kraft mit dem Kraftmesser (N).']];
+function massUmr(){const t=ri(0,5);
+ if(t===0){const v=ri(2,95)/10;return {kind:'num',q:`Rechne um: ${zahl(v)} kg = ? g`,unit:'g',a:Math.round(v*1000),tip:'1 kg = 1000 g',erk:`${zahl(v)} · 1000 = <b>${zahl(Math.round(v*1000))} g</b>`};}
+ if(t===1){const g=ri(1,99)*50;return {kind:'num',q:`Rechne um: ${zahl(g)} g = ? kg`,unit:'kg',a:g/1000,tip:'1000 g = 1 kg, also durch 1000 teilen.',erk:`${zahl(g)} : 1000 = <b>${zahl(g/1000)} kg</b>`};}
+ if(t===2){const v=ri(2,45)/10;return {kind:'num',q:`Rechne um: ${zahl(v)} t = ? kg`,unit:'kg',a:Math.round(v*1000),tip:'1 t = 1000 kg',erk:`${zahl(v)} · 1000 = <b>${zahl(Math.round(v*1000))} kg</b>`};}
+ if(t===3){const k=ri(1,99)*100;return {kind:'num',q:`Rechne um: ${zahl(k)} kg = ? t`,unit:'t',a:k/1000,tip:'1000 kg = 1 t',erk:`${zahl(k)} : 1000 = <b>${zahl(k/1000)} t</b>`};}
+ if(t===4){const g=ri(2,9);return {kind:'num',q:`Rechne um: ${g} g = ? mg`,unit:'mg',a:g*1000,tip:'1 g = 1000 mg',erk:`${g} · 1000 = <b>${zahl(g*1000)} mg</b>`};}
+ const a=ri(2,9)*100,b=ri(1,4);return {kind:'num',q:`Auf der Waage liegen ${b} kg Mehl und ${a} g Zucker. Wie viel Gramm sind das zusammen?`,unit:'g',a:b*1000+a,tip:'Erst alles in Gramm umrechnen: 1 kg = 1000 g.',erk:`${b} kg = ${b*1000} g; ${b*1000} g + ${a} g = <b>${zahl(b*1000+a)} g</b>`};}
+Object.assign(GEN,{
+ traeg(l){const r=Math.random();
+  const mc=([q,ok,w],tip,erk)=>({kind:'mc',q,opts:[ok,...w],tip,erk:erk||`Richtig: <b>${esc(ok)}</b>.`});
+  const tT='Trägheitssatz: Ohne Kraft (oder bei Kräften im Gleichgewicht) bleibt ein Körper in Ruhe oder bewegt sich geradlinig gleich schnell weiter.';
+  const tM='Masse: Formelzeichen m, Einheit kg. Sie gibt an, wie schwer und träge ein Körper ist, und ist an jedem Ort gleich.';
+  if(l===1)return r<.65?mc(fresh(TR_A),tT):mc(fresh(MA),tM);
+  if(l===2)return r<.5?mc(fresh(TR_B),'Frag dich: Will der Körper in Ruhe bleiben oder sich weiterbewegen?'):r<.85?mc(fresh(MA),tM):massUmr();
+  if(r<.35){const [q,ok,w,e]=fresh(MA_C);return mc([q,ok,w],tM,`Richtig: <b>${esc(ok)}</b>. ${e}`);}
+  if(r<.7)return mc(fresh(TR_B),'Frag dich: Will der Körper in Ruhe bleiben oder sich weiterbewegen?');
+  return massUmr();
+ }
+});
+/* ---------- Leonie Geschichte: Napoleons Aufstieg (Heft, 1. Kurzarbeit) ---------- */
+const NAP_A=[
+ ['Wo wurde Napoleon geboren?','auf Korsika',['in Paris','in Wien','in Versailles']],
+ ['In welchem Jahr wurde Napoleon geboren?','1769',['1789','1799','1804']],
+ ['Welche Schule besuchte Napoleon?','eine Militärschule',['eine Klosterschule','eine Kunstschule','eine Universität in Wien']],
+ ['Was war Napoleon nach der Militärschule?','Offizier in der königlichen Armee in Paris',['Abgeordneter im Nationalkonvent','Anwalt des Königs','Bischof von Paris']],
+ ['Welche Rolle hatte Napoleon in der Revolutionsarmee?','Er war ein erfolgreicher General.',['Er war einfacher Soldat.','Er war Koch der Armee.','Er war Gegner der Revolutionsarmee.']],
+ ['Wo bzw. gegen wen errang Napoleon als General Siege?','gegen Österreich und in Italien',['gegen England und Spanien','gegen Russland','gegen die USA']],
+ ['Was machte Napoleon 1799?','Er stürzte das regierende Direktorium in Paris und ernannte sich selbst zum Ersten Konsul.',['Er wurde zum Kaiser gekrönt.','Er wurde auf Korsika geboren.','Er besuchte die Militärschule.']],
+ ['Welche Regierung stürzte Napoleon 1799?','das Direktorium',['den König Ludwig XVI.','den Papst','die Jakobiner unter Robespierre']],
+ ['Was endete 1799 mit Napoleons Machtübernahme?','die Französische Revolution',['das Kaiserreich','der Code civil','die Monarchie in Österreich']],
+ ['Was geschah 1804?','Napoleon krönte sich zum Kaiser von Frankreich.',['Napoleon wurde Erster Konsul.','Napoleon wurde geboren.','Ludwig XVI. wurde hingerichtet.']],
+ ['Mit wessen Akzeptanz krönte sich Napoleon zum Kaiser?','mit der Akzeptanz der Kirche und des Volkes',['gegen den Willen des Volkes','mit Erlaubnis des Königs','mit der Erlaubnis Österreichs']],
+ ['Welche Staatsform hatte Frankreich ab 1804 wieder?','eine Monarchie',['eine Republik','eine Demokratie ohne Herrscher','eine Diktatur des Direktoriums']],
+ ['Was ist der Code civil?','ein Gesetzbuch, das die Rechte des Einzelnen und des Staates sichert',['eine Armee Napoleons','eine Kirche in Paris','ein Friedensvertrag mit Österreich']],
+ ['Was gehörte zur Neuorganisation des Staates unter Napoleon?','der Code civil und die Unterstützung von Wirtschaft und Handel',['die Wiedereinführung der Schreckensherrschaft','die Abschaffung aller Gesetze','die Rückkehr des Königs Ludwig XVI.']]];
+const NAP_ORD=['Geburt auf Korsika (1769)','Militärschule, später Offizier in der königlichen Armee in Paris','erfolgreicher General in der Revolutionsarmee, Siege gegen Österreich und in Italien','Sturz des Direktoriums, Napoleon wird Erster Konsul (1799)','Kaiserkrönung (1804)'];
+const NAP_J=[['Napoleon wird auf Korsika geboren.','1769'],['Napoleon stürzt das Direktorium und wird Erster Konsul.','1799'],['Ende der Französischen Revolution','1799'],['Napoleon krönt sich zum Kaiser von Frankreich.','1804'],['Frankreich ist wieder eine Monarchie.','1804']];
+const NAP_C=[
+ ['Warum gilt 1799 als Ende der Französischen Revolution?','Napoleon stürzte die Revolutionsregierung (Direktorium) und übernahm selbst die Macht.',['Der König kam 1799 zurück auf den Thron.','Österreich besetzte Paris.','1799 wurden die Menschenrechte abgeschafft.']],
+ ['Warum ist Frankreich ab 1804 „wieder Monarchie“?','Mit dem Kaiser steht wieder ein einzelner Herrscher an der Spitze des Staates.',['Weil Ludwig XVI. wieder König wurde.','Weil das Volk jetzt alles allein bestimmt.','Weil es kein Staatsoberhaupt mehr gab.']],
+ ['Warum akzeptierten viele Franzosen Napoleon als Kaiser?','wegen seiner militärischen Erfolge und seiner sozialen Maßnahmen',['weil er der Sohn des Königs war','weil der Papst es befahl','weil er die Steuern verdreifachte']],
+ ['Napoleon setzte sich die Kaiserkrone selbst auf. Was wollte er damit zeigen?','dass er seine Macht sich selbst verdankt und nicht der Kirche',['dass er den Papst als Herrscher anerkennt','dass er nur ein einfacher Bürger ist','dass er die Republik behalten will']],
+ ['Stimmt das? „Napoleon wurde vom Papst zum Kaiser gekrönt.“','Nein, er krönte sich selbst (mit Akzeptanz der Kirche).',['Ja, der Papst setzte ihm die Krone auf.','Ja, und der König war dabei.','Nein, er wurde nie Kaiser.']],
+ ['Welche Ideen der Revolution blieben im Code civil erhalten?','zum Beispiel die Gleichheit vor dem Gesetz und der Schutz des Eigentums',['Vorrechte für Adel und Geistlichkeit','die Allmacht des Königs','die Abschaffung jedes Eigentums']],
+ ['Unter welchem anderen Namen ist der Code civil auch bekannt?','Code Napoléon',['Code Louis','Code Robespierre','Code Paris']],
+ ['Wie kam Napoleon von der Armee an die Spitze des Staates?','Als erfolgreicher General war er beliebt, stürzte 1799 das Direktorium und machte sich zum Ersten Konsul.',['Er wurde vom König zum Nachfolger bestimmt.','Er gewann eine freie Wahl gegen Robespierre.','Er erbte den Thron von seinem Vater.']],
+ ['Warum war das Direktorium bei vielen unbeliebt, sodass Napoleon es stürzen konnte?','Es galt als schwach und konnte die Probleme des Landes nicht lösen.',['Es war zu mächtig und zu erfolgreich.','Es bestand aus Napoleons Familie.','Es hatte gerade den Krieg gewonnen.']]];
+Object.assign(GEN,{
+ napoleon(l){const r=Math.random();
+  const tip='Denk an den Zeitstrahl „Napoleons Aufstieg“ im Heft: 1769 Korsika → Militärschule/Offizier → General → 1799 Erster Konsul → 1804 Kaiser.';
+  const mc=([q,ok,w],e)=>({kind:'mc',q,opts:[ok,...w],tip,erk:e||`Richtig: <b>${esc(ok)}</b>.`});
+  if(l===1||l===2&&r<.4)return mc(fresh(NAP_A));
+  if(l===2&&r<.7){const [e,j]=fresh(NAP_J);return {kind:'mc',q:`In welchem Jahr? „${e}“`,opts:[j,...['1769','1789','1799','1804'].filter(x=>x!==j)],tip,erk:`Richtig: <b>${j}</b>.`};}
+  if(l===2||r<.35){const i=ri(0,3);return {kind:'mc',q:`Was kam in Napoleons Aufstieg direkt danach? „${NAP_ORD[i]}“`,opts:[NAP_ORD[i+1],...NAP_ORD.filter((x,k)=>k!==i&&k!==i+1)].slice(0,4),tip,erk:`Danach kam: <b>${esc(NAP_ORD[i+1])}</b>.`};}
+  return mc(fresh(NAP_C));
+ }
+});
+/* ---------- Leonie IT: mehr Word-Fragen zu Diagrammen ---------- */
+DIA_MC.push(
+ ['Was öffnet sich, wenn du in Word ein Diagramm einfügst?','eine kleine Tabelle, in die du deine Daten einträgst',['ein leeres Zeichenblatt','ein neues Word-Dokument','das Druckmenü']],
+ ['Wie änderst du nachträglich die Zahlen eines Diagramms in Word?','Diagramm anklicken → Daten bearbeiten',['Diagramm löschen und alles neu zeichnen','Rechtsklick → Schriftart','Datei → Drucken']],
+ ['Wie fügst du einen Achsentitel hinzu?','Diagramm anklicken → Diagrammelement hinzufügen (oder das „+“) → Achsentitel',['Start → Fett','Einfügen → Seitenzahl','Ansicht → Zoom']],
+ ['Wie änderst du nachträglich den Diagrammtyp (z. B. von Säulen auf Linie)?','Diagramm anklicken → Diagrammtyp ändern',['Das geht nicht, man muss neu anfangen.','Start → Schriftgröße','Layout → Seitenränder']],
+ ['Was zeigt die x-Achse beim Säulendiagramm meistens?','die Kategorien (z. B. Monate oder Klassen)',['die Legende','den Titel','nur die größte Zahl']]);
+/* ---------- Probe-Vorbereitung Dezember ---------- */
+UEB.leonie.unshift(
+ {id:'u-traeg',gen:'traeg',fach:'Physik',titel:'Trägheit und Masse',kurz:'Trägheitssatz, Klotz-Versuch, Gurt und Airbag, Masse m in kg, Waagen',grp:'probe',check:null},
+ {id:'u-napoleon',gen:'napoleon',fach:'Geschichte',titel:'Napoleons Aufstieg',kurz:'1769 Korsika, 1799 Erster Konsul, 1804 Kaiser, Code civil',grp:'probe',check:null});
+for(const id of ['u-diagramm','u-kraft','u-einheit','u-revo']){const t=UEB.leonie.find(x=>x.id===id);if(t)t.grp='probe';}
+{const L=UEB.leonie,ord=['u-diagramm','u-traeg','u-kraft','u-einheit','u-napoleon','u-revo'];
+ const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
+GRP.probe='Proben: IT am Do 3.12., Physik und Geschichte am Mo/Di 7./8.12.';
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
