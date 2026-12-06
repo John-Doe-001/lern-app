@@ -2040,6 +2040,38 @@ for(const id of ['u-diagramm','u-kraft','u-einheit','u-revo']){const t=UEB.leoni
 {const L=UEB.leonie,ord=['u-diagramm','u-traeg','u-kraft','u-einheit','u-napoleon','u-revo'];
  const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
 GRP.probe='Proben: IT am Do 3.12., Physik und Geschichte am Mo/Di 7./8.12.';
+/* ---------- Wochenauswertung 6.12.: Umrechnen gezielt für die Physik-Probe ---------- */
+const UMR_L=[['km','m',1000],['m','dm',10],['m','cm',100],['m','mm',1000],['dm','cm',10],['cm','mm',10],['kg','g',1000],['g','mg',1000]];
+const UMR_T=[['h','min',60],['min','s',60],['h','s',3600]];
+const UMR_KOMMA=[[0.25,'eine Viertelstunde'],[0.5,'eine halbe'],[0.75,'eine Dreiviertel'],[1.25,'1 und ein Viertel'],[1.5,'1 und eine halbe'],[2.25,'2 und ein Viertel'],[1.75,'1 und drei Viertel'],[0.1,'ein Zehntel'],[0.2,'zwei Zehntel'],[2.5,'2 und eine halbe']];
+const umrRule=(g,k,f,down)=>`1 ${g} = ${zahl(f)} ${k}. ${down?`Von der großen Einheit ${g} in die kleine Einheit ${k}: Die Zahl wird größer, also mal ${zahl(f)}.`:`Von der kleinen Einheit ${k} in die große Einheit ${g}: Die Zahl wird kleiner, also durch ${zahl(f)}.`}`;
+Object.assign(GEN,{
+ umrechnen(l){const r=Math.random();
+  if(l===1){const [g,k,f]=pick(Math.random()<.7?UMR_L:UMR_T),down=Math.random()<.5,from=down?g:k,to=down?k:g;
+   if(r<.45)return {kind:'mc',q:`Du rechnest ${from} in ${to} um. Was passiert mit der Zahl?`,opts:[down?'Sie wird größer.':'Sie wird kleiner.',down?'Sie wird kleiner.':'Sie wird größer.'],
+    tip:'Große Einheit → kleine Einheit: Du brauchst mehr davon, die Zahl wird größer. Kleine → große Einheit: Die Zahl wird kleiner.',erk:`<b>${down?'Sie wird größer.':'Sie wird kleiner.'}</b> ${umrRule(g,k,f,down)}`};
+   const ok=(down?'mal ':'durch ')+zahl(f),wr=[(down?'durch ':'mal ')+zahl(f),...[10,100,1000,60,3600].filter(x=>x!==f).slice(0,4).map(x=>(down?'mal ':'durch ')+zahl(x))].slice(0,3);
+   return {kind:'mc',q:`Du rechnest ${from} in ${to} um. Womit rechnest du?`,opts:[ok,...wr],tip:`Wie viele ${k} sind 1 ${g}? Und wird die Zahl größer oder kleiner?`,erk:`<b>${ok}</b>. ${umrRule(g,k,f,down)}`};}
+  if(l===2){const [v,w]=pick(UMR_KOMMA),[g,k,f]=pick([['h','min',60],['min','s',60]]);const res=r6(v*f);
+   if(r<.3)return {kind:'mc',q:`Wie viele Minuten sind ${kz(v)} h?`,opts:[`${zahl(r6(v*60))} min`,...[...new Set([zahl(Math.round(v*100))+' min',zahl(r6(v*100))+' min',zahl(r6(v*60+10))+' min'])].filter(x=>x!==zahl(r6(v*60))+' min').slice(0,3)],
+    tip:'Achtung Falle: 0,25 h sind NICHT 25 min! 1 h = 60 min, also 0,25 · 60.',erk:`${kz(v)} h = ${kz(v)} · 60 min = <b>${zahl(r6(v*60))} min</b> (${w} Stunde${v===0.25||v===0.5||v===0.75||v===0.1||v===0.2?'':'n'})`};
+   return {kind:'num',q:'Wandle um. Vorsicht bei Kommazahlen!',calc:`${kz(v)} ${g} = ? ${k}`,unit:k,a:res,
+    tip:`1 ${g} = 60 ${k}, nicht 100! Rechne ${kz(v)} · 60. Tipp: 0,25 ist ein Viertel, ein Viertel von 60 ist 15.`,
+    erk:`${kz(v)} ${g} = ${kz(v)} · 60 ${k} = <b>${zahl(res)} ${k}</b>`};}
+  if(r<.6){const [g,k,f]=pick(r<.45?UMR_L:UMR_T),down=Math.random()<.5;
+   const v=down?pick([0.5,1.2,2.5,0.75,3,0.04,1.25,9]):pick(f===3600?[900,1800,5400,7200]:f===60?[30,45,90,150,15]:[5,20,120,250,45,8,3500,600]);
+   const res=r6(down?v*f:v/f);
+   return {kind:'num',q:'Wandle um:',calc:`${kz(v)} ${down?g:k} = ? ${down?k:g}`,unit:down?k:g,a:res,tip:umrRule(g,k,f,down),
+    erk:`${kz(v)} ${down?g:k} ${down?'·':':'} ${zahl(f)} = <b>${kz(res)} ${down?k:g}</b>`};}
+  const [s,n]=sigTask();const lead=(s.match(/^[0,]*/)||[''])[0].replace(/,/g,'').length;
+  return {kind:'num',q:`Wie viele sinnvolle Ziffern hat die Messung ${s} m?`,a:n,
+   tip:'1. Streiche alle Nullen VOR der ersten Ziffer, die nicht 0 ist. 2. Zähle alle übrigen Ziffern, auch Nullen am Ende.',
+   erk:`${s} m: ${lead?`Die ${lead} Null${lead>1?'en':''} am Anfang zähl${lead>1?'en':'t'} nicht. `:''}Übrig bleiben <b>${n}</b> sinnvolle Ziffern.`};
+ }
+});
+UEB.leonie.unshift({id:'u-umrechnen',gen:'umrechnen',fach:'Physik',titel:'Umrechnen ohne Falle',kurz:'größer oder kleiner? mal oder durch? 0,25 h = 15 min, sinnvolle Ziffern',grp:'probe',check:null});
+(UEB.leonie.find(t=>t.id==='u-diagramm')||{}).grp='fit';
+GRP.probe='Proben: Physik und Geschichte am Mo/Di 7./8.12.';
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
