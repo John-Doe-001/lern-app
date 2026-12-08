@@ -85,6 +85,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .opt.big{font-family:var(--f-display);font-size:2.4rem;justify-content:center}
 .opt.sel{border-color:var(--accent);background:var(--card);box-shadow:0 0 0 2px var(--accent) inset}
 .opt.right{border-color:var(--good);background:var(--good-bg)} .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.built{min-height:64px;border:2px dashed var(--line);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.built .ph{color:var(--muted)} .built.right{border-style:solid;border-color:var(--good);background:var(--good-bg)} .built.wrong{border-style:solid;border-color:var(--bad);background:var(--bad-bg)}
+.tiles{display:flex;flex-wrap:wrap;gap:10px}
+.tile{min-height:52px;min-width:52px;padding:8px 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:1.25rem;font-weight:600}
+.tile.used{visibility:hidden} .built .tile{border-color:var(--accent)}
 .opt svg{max-width:100%;height:auto}
 .inputs{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}
 .field{display:flex;flex-direction:column;gap:6px}
@@ -805,7 +810,7 @@ function newTask(){
  const t=UEB[S.kid].find(x=>x.id===S.tid),st=ust(S.kid,S.tid);
  let task,i=0;do{task=GEN[t.gen](st.lvl);i++}while(i<8&&S.prevQ===task.q+(task.calc||''));
  S.prevQ=task.q+(task.calc||'');
- if(task.kind==='mc')task.order=shuffle(task.opts.map((o,i)=>i));
+ if(task.kind==='mc'||task.kind==='tiles')task.order=shuffle((task.opts||task.tiles).map((o,i)=>i));
  S.task=task;S.checked=false;S.tipShown=false;S.msg=null;
 }
 function startUeben(tid){
@@ -817,6 +822,7 @@ function uebenView(app){
  const t=UEB[S.kid].find(x=>x.id===S.tid),st=ust(S.kid,S.tid),f=S.task;
  let body='';
  if(f.kind==='mc')body=`<div class="opts">${f.order.map(i=>`<button class="opt${f.big?' big':''}" data-i="${i}">${esc(f.opts[i])}</button>`).join('')}</div>`;
+ else if(f.kind==='tiles')body=`<div class="built" id="built" aria-live="polite"></div><div class="tiles">${f.order.map(i=>`<button class="tile" data-i="${i}">${esc(f.tiles[i])}</button>`).join('')}</div>`;
  else if(f.kind==='num')body=`<div class="inputs"><div class="field"><label for="in0">Deine Antwort</label><input id="in0" inputmode="decimal" autocomplete="off"></div>${f.unit?`<span class="unit">${f.unit}</span>`:''}</div>`;
  else if(f.kind==='text')body=`<div class="inputs"><div class="field" style="flex:1"><label for="in0">Your answer</label><input id="in0" class="wide" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></div>`;
  else if(f.kind==='time')body=`<div class="inputs"><div class="field"><label for="in0">Stunde</label><input id="in0" inputmode="numeric" autocomplete="off" class="short"></div><span class="unit">:</span><div class="field"><label for="in1">Minuten</label><input id="in1" inputmode="numeric" autocomplete="off" class="short"></div><span class="unit">Uhr</span></div>`;
@@ -834,6 +840,13 @@ function uebenView(app){
  const check=$('#check');let sel=null;
  if(f.kind==='mc'){
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(S.checked)return;app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i;check.disabled=false});
+ }else if(f.kind==='tiles'){
+  sel=[];const box=$('#built');
+  const draw=()=>{box.innerHTML=sel.length?sel.map((i,k)=>`<button class="tile" data-k="${k}">${esc(f.tiles[i])}</button>`).join(''):'<span class="ph">Tippe die Bausteine in der richtigen Reihenfolge an.</span>';
+   app.querySelectorAll('.tiles .tile').forEach(b=>b.classList.toggle('used',sel.includes(+b.dataset.i)));check.disabled=!sel.length;
+   box.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(S.checked)return;sel.splice(+b.dataset.k,1);draw()})};
+  app.querySelectorAll('.tiles .tile').forEach(b=>b.onclick=()=>{if(S.checked||sel.includes(+b.dataset.i))return;sel.push(+b.dataset.i);draw()});
+  draw();
  }else{
   const ins=[...app.querySelectorAll('input')];
   const upd=()=>{check.disabled=ins.some(i=>f.kind==='text'?!i.value.trim():parseNum(i.value)===null)};
@@ -844,6 +857,7 @@ function uebenView(app){
   let ok,given;
   if(f.kind==='mc'){ok=sel===0;given=f.opts[sel]}
   else if(f.kind==='text'){given=$('#in0').value;ok=textOk(f,given)}
+  else if(f.kind==='tiles'){given=sel.map(i=>f.tiles[i]).join(' ');ok=f.a.some(x=>normEn(x)===normEn(given))}
   else if(f.kind==='num'){const v=parseNum($('#in0').value);ok=Math.abs(v-f.a)<1e-6||(f.alt||[]).some(x=>Math.abs(v-x)<1e-6);given=$('#in0').value}
   else{const a=parseNum($('#in0').value),b=parseNum($('#in1').value);ok=a===f.a[0]&&b===f.a[1];given=f.kind==='time'?a+':'+String(b).padStart(2,'0'):a+' Rest '+b}
   finish(ok,given,false);
@@ -864,8 +878,9 @@ function uebenView(app){
   }
   save(DB);
   if(f.kind==='mc')app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===sel)b.classList.add('wrong')});
+  else if(f.kind==='tiles'){app.querySelectorAll('.tile').forEach(b=>b.disabled=true);$('#built').classList.add(ok?'right':'wrong')}
   else app.querySelectorAll('input').forEach(i=>{i.disabled=true;i.classList.add(ok?'right':'wrong')});
-  const sol=f.kind==='text'?`Richtig ist: <b>${esc(f.a[0])}</b>.<br>`:f.kind==='num'?`Richtig ist: <b>${f.unit==='€'?eur(f.a):zahl(f.a)}${f.unit?' '+f.unit:''}</b>.<br>`:f.kind==='time'?`Richtig ist: <b>${uhr(f.a[0],f.a[1])} Uhr</b>.<br>`:f.kind==='rest'?`Richtig ist: <b>${f.a[0]} Rest ${f.a[1]}</b>.<br>`:'';
+  const sol=(f.kind==='text'||f.kind==='tiles')?`Richtig ist: <b>${esc(f.a[0])}</b>.<br>`:f.kind==='num'?`Richtig ist: <b>${f.unit==='€'?eur(f.a):zahl(f.a)}${f.unit?' '+f.unit:''}</b>.<br>`:f.kind==='time'?`Richtig ist: <b>${uhr(f.a[0],f.a[1])} Uhr</b>.<br>`:f.kind==='rest'?`Richtig ist: <b>${f.a[0]} Rest ${f.a[1]}</b>.<br>`:'';
   const fb=$('#fb');
   if(ok)fb.innerHTML=`<div class="fb ok pop"><h3>${pick(['Richtig, super!','Genau!','Klasse, stimmt!','Richtig!'])} ★</h3>${lvMsg}<details><summary>Erklärung ansehen</summary><p>${f.erk}</p></details></div>`;
   else fb.innerHTML=`<div class="fb ${skipped?'skip':'no'} pop"><h3>${skipped?'Kein Problem, so geht es:':'Noch nicht ganz. So geht es:'}</h3><p>${sol}${f.erk}</p>${lvMsg}</div>`;
@@ -2072,6 +2087,223 @@ Object.assign(GEN,{
 UEB.leonie.unshift({id:'u-umrechnen',gen:'umrechnen',fach:'Physik',titel:'Umrechnen ohne Falle',kurz:'größer oder kleiner? mal oder durch? 0,25 h = 15 min, sinnvolle Ziffern',grp:'probe',check:null});
 (UEB.leonie.find(t=>t.id==='u-diagramm')||{}).grp='fit';
 GRP.probe='Proben: Physik und Geschichte am Mo/Di 7./8.12.';
+/* ================= ENGLISCH: Lücken aus der Ex vom 4.12. (3. Form, Passiv erkennen, Steigerung) ================= */
+const F3GRP={
+ ought:'Merk-Gruppe <b>-ought / -aught</b>: bring – brought, buy – bought, think – thought, teach – taught, catch – caught.',
+ t:'Merk-Gruppe <b>-t am Ende</b>: build – built, send – sent, spend – spent, lend – lent, keep – kept, sleep – slept, feel – felt, leave – left, lose – lost, meet – met.',
+ n:'Merk-Gruppe <b>-n / -en am Ende</b>: show – shown, give – given, take – taken, see – seen, know – known, grow – grown, throw – thrown, write – written, speak – spoken, steal – stolen, break – broken, choose – chosen, wear – worn, eat – eaten, forget – forgotten, hide – hidden.',
+ same:'Merk-Gruppe <b>2. Form = 3. Form</b>: find – found – found, tell – told – told, sell – sold – sold, make – made – made, hold – held – held, pay – paid – paid, win – won – won.',
+ iau:'Merk-Gruppe <b>i – a – u</b>: sing – sang – sung, drink – drank – drunk, begin – began – begun.'};
+/* [Grundform, 2. Form, 3. Form, deutsch, Gruppe, typische falsche Formen, Satz] */
+const EXV=[
+ ['show','showed','shown','zeigen','n',['showed','showen','show'],'The film was ___ (show) on TV last night.'],
+ ['teach','taught','taught','unterrichten; beibringen','ought',['teached','tech','tought'],'Spanish is ___ (teach) at our school.'],
+ ['build','built','built','bauen','t',['builded','build','buildt'],'The bridge was ___ (build) in 1937.'],
+ ['bring','brought','brought','bringen','ought',['brung','bringed','brang'],'The pizza was ___ (bring) to our table.'],
+ ['send','sent','sent','schicken','t',['sended','send','sant'],'The letters were ___ (send) to Canada.'],
+ ['give','gave','given','geben','n',['gave','gived','give'],'The prize was ___ (give) to the best team.'],
+ ['buy','bought','bought','kaufen','ought',['buyed','bougth','buy'],'The tickets were ___ (buy) online.'],
+ ['catch','caught','caught','fangen','ought',['catched','cought','catch'],'The thief was ___ (catch) by the police.'],
+ ['think','thought','thought','denken','ought',['thinked','thougt','thank'],'I have ___ (think) about it a lot.'],
+ ['spend','spent','spent','ausgeben; verbringen','t',['spended','spend','spant'],'All the money was ___ (spend) on sweets.'],
+ ['keep','kept','kept','halten; behalten','t',['keeped','keep','keept'],'The animals are ___ (keep) in a big cage.'],
+ ['leave','left','left','lassen; verlassen','t',['leaved','leaven','leave'],'The door was ___ (leave) open.'],
+ ['lose','lost','lost','verlieren','t',['losed','lose','losen'],'The game was ___ (lose) 0:3.'],
+ ['meet','met','met','treffen; abholen','t',['meeted','meet','mett'],'They were ___ (meet) at the airport by their host family.'],
+ ['take','took','taken','nehmen; machen (Foto)','n',['took','taked','tooken'],'This photo was ___ (take) in New York.'],
+ ['write','wrote','written','schreiben','n',['wrote','writed','writen'],'The book was ___ (write) by a famous author.'],
+ ['see','saw','seen','sehen','n',['saw','seed','sawn'],'The UFO was ___ (see) by many people.'],
+ ['speak','spoke','spoken','sprechen','n',['spoke','speaked','spoked'],'English is ___ (speak) in many countries.'],
+ ['steal','stole','stolen','stehlen','n',['stole','stealed','stealen'],'My bike was ___ (steal) yesterday.'],
+ ['break','broke','broken','brechen; kaputt machen','n',['broke','breaked','broked'],'The window was ___ (break) by a ball.'],
+ ['know','knew','known','kennen; wissen','n',['knew','knowed','know'],'Canada is ___ (know) for its maple syrup.'],
+ ['grow','grew','grown','anbauen; wachsen','n',['grew','growed','growen'],'Rice is ___ (grow) in many parts of Asia.'],
+ ['throw','threw','thrown','werfen','n',['threw','throwed','throwen'],'The ball was ___ (throw) over the fence.'],
+ ['choose','chose','chosen','wählen','n',['chose','choosed','choosen'],'Lisa was ___ (choose) as class speaker.'],
+ ['wear','wore','worn','tragen (Kleidung)','n',['wore','weared','worned'],'Uniforms are ___ (wear) at many schools.'],
+ ['eat','ate','eaten','essen','n',['ate','eated','eat'],'The whole cake was ___ (eat) in ten minutes.'],
+ ['forget','forgot','forgotten','vergessen','n',['forgot','forgetted','forgoten'],'My homework was ___ (forget) at home.'],
+ ['hide','hid','hidden','verstecken','n',['hid','hided','hiden'],'The money was ___ (hide) under the bed.'],
+ ['find','found','found','finden','same',['finded','find','founded'],'The keys were ___ (find) in the garden.'],
+ ['tell','told','told','erzählen; sagen','same',['telled','tell','tolden'],'We were ___ (tell) to wait outside.'],
+ ['sell','sold','sold','verkaufen','same',['selled','sell','solden'],'All the tickets were ___ (sell) in one hour.'],
+ ['make','made','made','machen; herstellen','same',['maked','make','maden'],'These cars are ___ (make) in Detroit.'],
+ ['hold','held','held','abhalten; halten','same',['holded','hold','helden'],'The Olympic Games are ___ (hold) every four years.'],
+ ['pay','paid','paid','bezahlen','same',['payed','pay','paied'],'The bill was ___ (pay) by my dad.'],
+ ['win','won','won','gewinnen','same',['winned','win','wan'],'The match was ___ (win) by our team.'],
+ ['sing','sang','sung','singen','iau',['sang','singed','sing'],'The song was ___ (sing) in English.'],
+ ['drink','drank','drunk','trinken','iau',['drank','drinked','drinken'],'A lot of tea is ___ (drink) in England.'],
+ ['begin','began','begun','beginnen','iau',['began','beginned','begin'],'The work was ___ (begin) in May.']];
+const EXV_ERR=EXV.filter(v=>['show','teach','build','bring','send','give'].includes(v[0]));
+const exvErk=v=>`<b>${v[0]} – ${v[1]} – ${v[2]}</b> (${esc(v[3])})<br>${F3GRP[v[4]]}<br>Die 3. Form brauchst du fürs Passiv (is/are/was/were + <b>${v[2]}</b>) und fürs Present Perfect (have/has + <b>${v[2]}</b>).`;
+
+/* Passiv erkennen: [Satz, Passiv?, Erklärung, Falle?] */
+const PERK=[
+ ['Smartphones were produced in China.',true,'„<b>were</b> + <b>produced</b>“: Form von be + 3. Form = Passiv. Die Smartphones machen nichts selbst, mit ihnen wird etwas gemacht.'],
+ ['The museum is visited by thousands of people every year.',true,'„<b>is</b> + <b>visited</b>“ = Passiv. Wer es tut, steht mit „by“ dahinter.'],
+ ['The letter was written by my grandma.',true,'„<b>was</b> + <b>written</b>“ = Passiv.'],
+ ['Our car is washed every Saturday.',true,'„<b>is</b> + <b>washed</b>“ = Passiv.'],
+ ['The windows were broken by the storm.',true,'„<b>were</b> + <b>broken</b>“ = Passiv.'],
+ ['English is spoken in Canada.',true,'„<b>is</b> + <b>spoken</b>“ = Passiv.'],
+ ['The thief was caught yesterday.',true,'„<b>was</b> + <b>caught</b>“ = Passiv.'],
+ ['The songs were sung by a famous band.',true,'„<b>were</b> + <b>sung</b>“ = Passiv.'],
+ ['Breakfast is served from 7 to 10.',true,'„<b>is</b> + <b>served</b>“ = Passiv.'],
+ ['The house was built in 1920.',true,'„<b>was</b> + <b>built</b>“ = Passiv.'],
+ ['The prizes were given to the winners.',true,'„<b>were</b> + <b>given</b>“ = Passiv.'],
+ ['Nobody saw him.',false,'„<b>saw</b>“ ist die 2. Form von see, und es gibt keine Form von be. „Nobody“ ist das Subjekt und tut selbst etwas (sehen) → Aktiv.'],
+ ['My parents produced a short film.',false,'„produced“ steht hier allein, ohne is/are/was/were. Die Eltern tun selbst etwas → Aktiv.'],
+ ['The storm broke the windows.',false,'„broke“ ist die 2. Form, ohne be → Aktiv. Der Sturm tut selbst etwas.'],
+ ['Grandma wrote a letter.',false,'„wrote“ ist die 2. Form, ohne be → Aktiv.'],
+ ['The police caught the thief.',false,'„caught“ steht allein, ohne be → Aktiv. Die Polizei tut selbst etwas.'],
+ ['Many people visit the museum.',false,'„visit“ ist die Grundform, ohne be → Aktiv.'],
+ ['They built the house in 1920.',false,'„built“ steht allein, ohne be → Aktiv. „They“ tun selbst etwas.'],
+ ['She was playing tennis.',false,'Falle: „was + play<b>ing</b>“ ist die Verlaufsform (Past Progressive). Passiv braucht be + <b>3. Form</b>, nicht -ing → Aktiv.',1],
+ ['We were watching a film.',false,'Falle: „were + watch<b>ing</b>“ ist die Verlaufsform. Keine 3. Form → Aktiv.',1],
+ ['He has shown me his new phone.',false,'Falle: „<b>has</b> + shown“ ist Present Perfect. Passiv braucht eine Form von <b>be</b> (is/are/was/were), nicht have/has → Aktiv.',1],
+ ['They have built a new school.',false,'Falle: „<b>have</b> + built“ ist Present Perfect → Aktiv.',1],
+ ['The new school was opened last week.',true,'„<b>was</b> + <b>opened</b>“ = Passiv.',1],
+ ['The players were taught by a new coach.',true,'„<b>were</b> + <b>taught</b>“ = Passiv.',1]];
+const PERK1=PERK.filter(x=>!x[3]);
+/* is/are/was/were: [Satz, Verb, be, 3. Form, Begründung] */
+const PBE=[
+ ["Mozart's music ___ all over the world today.",'love','is','loved','„Mozart\'s music“ ist <b>Einzahl</b> (die Musik), „today“ → Gegenwart → <b>is</b>.'],
+ ['The game ___ by our team last Saturday.','win','was','won','„The game“ ist <b>Einzahl</b> (ein Spiel), „last Saturday“ → Vergangenheit → <b>was</b>.'],
+ ['The games ___ on Saturdays.','play','are','played','„The games“ ist <b>Mehrzahl</b>, „on Saturdays“ (immer samstags) → Gegenwart → <b>are</b>.'],
+ ['English ___ in many countries.','speak','is','spoken','„English“ ist <b>Einzahl</b>, allgemein gültig → Gegenwart → <b>is</b>.'],
+ ['The windows ___ every Friday.','clean','are','cleaned','„The windows“ ist <b>Mehrzahl</b>, „every Friday“ → Gegenwart → <b>are</b>.'],
+ ['The first iPhone ___ in 2007.','sell','was','sold','„The first iPhone“ ist <b>Einzahl</b>, „in 2007“ → Vergangenheit → <b>was</b>.'],
+ ['These cars ___ in Detroit.','make','are','made','„These cars“ ist <b>Mehrzahl</b>, allgemein → Gegenwart → <b>are</b>.'],
+ ['The letters ___ to Canada last week.','send','were','sent','„The letters“ ist <b>Mehrzahl</b>, „last week“ → Vergangenheit → <b>were</b>.'],
+ ['My homework ___ by my mum yesterday.','check','was','checked','„homework“ ist im Englischen immer <b>Einzahl</b>, „yesterday“ → <b>was</b>.'],
+ ['The news ___ on TV every evening.','show','is','shown','Achtung: „news“ ist im Englischen <b>Einzahl</b> (trotz -s), „every evening“ → <b>is</b>.'],
+ ['The children ___ English by Mrs Brown last year.','teach','were','taught','„The children“ ist <b>Mehrzahl</b>, „last year“ → <b>were</b>.'],
+ ['Spanish ___ at our school.','teach','is','taught','„Spanish“ ist <b>Einzahl</b>, allgemein → Gegenwart → <b>is</b>.'],
+ ['The people ___ to stay inside during the storm yesterday.','tell','were','told','Achtung: „people“ ist <b>Mehrzahl</b> (die Leute), „yesterday“ → <b>were</b>.'],
+ ['The money ___ under the bed last month.','hide','was','hidden','„money“ ist <b>Einzahl</b>, „last month“ → <b>was</b>.'],
+ ['Many houses ___ in the 1970s.','build','were','built','„Many houses“ ist <b>Mehrzahl</b>, „in the 1970s“ → <b>were</b>.'],
+ ['The information ___ to all parents last week.','send','was','sent','„information“ ist im Englischen <b>Einzahl</b>, „last week“ → <b>was</b>.'],
+ ['Lots of photos ___ during our trip last summer.','take','were','taken','„photos“ ist <b>Mehrzahl</b>, „last summer“ → <b>were</b>.'],
+ ['Tickets ___ online these days.','buy','are','bought','„Tickets“ ist <b>Mehrzahl</b>, „these days“ (heutzutage) → <b>are</b>.'],
+ ['The film ___ by millions of people last year.','see','was','seen','„The film“ ist <b>Einzahl</b>, „last year“ → <b>was</b>.'],
+ ['The Olympic Games ___ every four years.','hold','are','held','„The Olympic Games“ ist <b>Mehrzahl</b>, „every four years“ → <b>are</b>.'],
+ ['Rice ___ in many parts of Asia.','grow','is','grown','„Rice“ ist <b>Einzahl</b>, allgemein → <b>is</b>.'],
+ ['The thieves ___ by the police yesterday.','catch','were','caught','„The thieves“ ist <b>Mehrzahl</b>, „yesterday“ → <b>were</b>.'],
+ ['The pizza ___ in a stone oven every day.','bake','is','baked','„The pizza“ ist <b>Einzahl</b>, „every day“ → <b>is</b>.'],
+ ['The new students ___ around the school last Monday.','show','were','shown','„The new students“ ist <b>Mehrzahl</b>, „last Monday“ → <b>were</b>.']];
+const BE_RULE='<b>Einzahl</b> (it, the game, music, news, homework, money, information) → <b>is</b> (jetzt) / <b>was</b> (früher).<br><b>Mehrzahl</b> (they, the games, people, children) → <b>are</b> (jetzt) / <b>were</b> (früher).';
+function ppWrong(inf,pp){const v=EXV.find(x=>x[0]===inf);if(v)return v[5].filter(x=>x!==pp).slice(0,2);
+ return [inf,inf+'ing'].filter(x=>x!==pp)}
+
+/* Steigerung */
+const STRULE={
+ kurz:'Kurze Adjektive (eine Silbe): <b>+ er / the + est</b>: fast – faster – the fastest.',
+ e:'Endet auf -e: nur <b>-r / -st</b>: nice – nicer – the nicest.',
+ y:'Endet auf Konsonant + y: <b>y wird zu i</b>: lazy – lazier – the laziest.',
+ dbl:'Kurzer Vokal + ein Konsonant: <b>Konsonant verdoppeln</b>: big – bigger – the biggest.',
+ lang:'Lange Adjektive (zwei oder mehr Silben, nicht auf -y): <b>more / the most</b>: intelligent – more intelligent – the most intelligent.',
+ irr:'Unregelmäßig: good – better – the best, bad – worse – the worst, much/many – more – the most, little – less – the least.'};
+const ADJ=[['fast','kurz'],['high','kurz'],['tall','kurz'],['old','kurz'],['small','kurz'],['cheap','kurz'],['long','kurz'],['strong','kurz'],['young','kurz'],
+ ['nice','e'],['large','e'],['safe','e'],['wide','e'],
+ ['lazy','y'],['happy','y'],['funny','y'],['easy','y'],['busy','y'],['heavy','y'],['pretty','y'],
+ ['big','dbl'],['hot','dbl'],['thin','dbl'],['sad','dbl'],['wet','dbl'],
+ ['intelligent','lang'],['expensive','lang'],['beautiful','lang'],['interesting','lang'],['dangerous','lang'],['popular','lang'],['famous','lang'],['difficult','lang'],['important','lang'],['exciting','lang'],
+ ['good','irr'],['bad','irr']];
+function steig(a,r){
+ if(r==='irr')return a==='good'?['better','the best']:['worse','the worst'];
+ if(r==='lang')return ['more '+a,'the most '+a];
+ const st=r==='e'?a:r==='y'?a.slice(0,-1)+'i':r==='dbl'?a+a.slice(-1):a;
+ return r==='e'?[st+'r','the '+st+'st']:[st+'er','the '+st+'est'];
+}
+function steigWrong(a,r,sup){
+ const [c]=steig(a,r);
+ if(r==='irr')return a==='good'?(sup?['the goodest','the better','the most good']:['gooder','more good','best'])
+  :(sup?['the baddest','the worse','the most bad']:['badder','more bad','worst']);
+ if(r==='lang')return sup?['the '+a.replace(/e$/,'')+'est','the more '+a,'the most '+a.replace(/e$/,'')+'est']:[a.replace(/e$/,'')+'er','most '+a,'more '+a.replace(/e$/,'')+'er'];
+ if(r==='kurz')return sup?['the most '+a,'the '+c,'the most '+a+'est']:['more '+a,'more '+c,'the '+a+'est'];
+ return sup?['the most '+a,'the '+a+'est','the '+c]:['more '+a,a+'er','more '+c];
+}
+/* [Satz, richtig, falsch[], Erklärung] */
+const CMP2=[
+ ['Tom and Ben have the same top speed. Tom is ___ Ben.','as fast as',['faster than','fast as','as faster as'],'Gleich (same) → <b>as + Grundform + as</b>.'],
+ ['Lisa is 14. Her friend Mia is also 14. Lisa is ___ Mia.','as old as',['older than','as older as','old as'],'Gleich alt → <b>as old as</b>.'],
+ ['My dog sleeps 15 hours a day, my cat only 12 hours. My dog is ___ my cat.','lazier than',['more lazy than','lazyer than','lazier as'],'Zwei Dinge, eins ist mehr → <b>Komparativ + than</b>. lazy: y wird zu i → <b>lazier</b>.'],
+ ['Robot A solves 5 puzzles, robot B solves 9. Robot A is ___ robot B. (weniger)','less intelligent than',['less intelligent as','more intelligent than','as intelligent as'],'Weniger → <b>less + Grundform + than</b>.'],
+ ['Emma got the best marks of all. She is ___ student in our class.','the most intelligent',['the more intelligent','more intelligent as','the intelligentest'],'Eine von allen (in our class) → Superlativ: <b>the most</b> + langes Adjektiv.'],
+ ['Mount Everest is ___ mountain in the world.','the highest',['the most high','the higher','highest'],'Einer von allen (in the world) → <b>the + -est</b>. high ist kurz → <b>the highest</b>.'],
+ ['The Nile is ___ river in Africa.','the longest',['the most long','the longer','longest'],'Einer von allen (in Africa) → <b>the longest</b>.'],
+ ['A Ferrari is ___ a bike.','more expensive than',['expensiver than','more expensive as','as expensive than'],'Zwei Dinge vergleichen, langes Adjektiv → <b>more … than</b>.'],
+ ['Today it is 30 °C, yesterday it was 25 °C. Today is ___ yesterday.','hotter than',['hoter than','more hot than','hotter as'],'hot: kurzer Vokal + t → t verdoppeln → <b>hotter than</b>.'],
+ ['My bag weighs 5 kg, your bag weighs 5 kg too. My bag is ___ your bag.','as heavy as',['heavier than','as heavier as','so heavy than'],'Gleich schwer → <b>as heavy as</b>.'],
+ ['This film is not ___ the book. The book is better.','as good as',['as better as','good as','as good than'],'not as … as = nicht so … wie. Zwischen die beiden „as“ kommt die <b>Grundform</b>.'],
+ ['I find maths harder than all the other subjects. It is ___ subject for me.','the most difficult',['the difficultest','the more difficult','most difficult as'],'Eins von allen → <b>the most difficult</b>.'],
+ ["Ben's test was bad, but Tim's test was even ___ .",'worse',['badder','more bad','worst'],'bad ist unregelmäßig: bad – <b>worse</b> – the worst.'],
+ ['Football is ___ sport in Germany.','the most popular',['the popularest','the more popular','most popular than'],'Eine von allen → <b>the most popular</b>.'],
+ ['Anna is 1.60 m tall, her brother is 1.75 m. Anna is ___ her brother.','shorter than',['shorter as','more short than','as short as'],'Zwei Personen, verschieden → <b>Komparativ + than</b> (nie „as“ nach -er).'],
+ ['A mouse is ___ an elephant.','smaller than',['smaller as','more small than','as small as'],'Zwei Tiere, verschieden → <b>smaller than</b>.'],
+ ['Paul is always laughing. He is ___ person I know.','the happiest',['the happyest','the most happy','the happier'],'happy: y wird zu i → <b>the happiest</b>.'],
+ ['Our new classroom is ___ the old one.','bigger than',['biger than','more big than','bigger as'],'big: kurzer Vokal + g → g verdoppeln → <b>bigger than</b>.']];
+/* Bausteine: [Satz, richtig, zusätzliche falsche Bausteine] */
+const CMP3=[
+ ['Tom and Ben have the same top speed. Tom is ___ (fast) Ben.','as fast as',['faster','than','more']],
+ ['My dog sleeps more than my cat. My dog is ___ (lazy) my cat.','lazier than',['more','lazy','as','lazyer']],
+ ['Robot A solves fewer puzzles than robot B. Robot A is ___ (intelligent) robot B. (weniger)','less intelligent than',['more','as','intelligenter']],
+ ['Emma got the best marks of all. She is ___ (intelligent) student in our class.','the most intelligent',['more','than','intelligentest']],
+ ['Mount Everest is ___ (high) mountain in the world.','the highest',['most','higher','high','than']],
+ ['A Ferrari is ___ (expensive) a bike.','more expensive than',['as','most','expensiver']],
+ ['Today it is 30 °C, yesterday it was 25 °C. Today is ___ (hot) yesterday.','hotter than',['hoter','as','more']],
+ ['This film is not ___ (good) the book.','as good as',['better','than','best']],
+ ['I find maths harder than all the other subjects. It is ___ (difficult) subject for me.','the most difficult',['more','difficultest','than']],
+ ['Both bags weigh 5 kg. My bag is ___ (heavy) your bag.','as heavy as',['heavier','than','more']],
+ ['Paul is always laughing. He is ___ (happy) person I know.','the happiest',['happyest','most','happier']],
+ ['An elephant is ___ (big) a mouse.','bigger than',['biger','more','as']],
+ ['Lisa and Mia are both 14. Lisa is ___ (old) Mia.','as old as',['older','than','more']],
+ ['Our old car was cheap, but the new one is even ___ (cheap).','cheaper',['more','cheapest','than','the']]];
+const CMP_TIP='Gleich (same, also, both) → <b>as … as</b>. Zwei verschiedene Dinge → <b>-er than</b> / <b>more … than</b> / <b>less … than</b>. Eins von allen (in the world, in our class, of all) → <b>the -est</b> / <b>the most …</b>';
+const tipTxt=s=>s.replace(/<[^>]+>/g,'');
+
+Object.assign(GEN,{
+ exform3(l){
+  const v=fresh(Math.random()<.5?EXV_ERR:EXV),[inf,past,pp,de,,wr,s]=v;
+  if(l===1)return {kind:'mc',q:`Welche ist die 3. Form von „${inf}“ (${de})?`,opts:[pp,...wr],
+   tip:'Die 3. Form ist die dritte Spalte der Verbtabelle: go – went – gone. Viele unregelmäßige Verben enden auf -n, -t oder -ought.',erk:exvErk(v)};
+  if(l===2)return {kind:'mc',q:'Welche Form passt in die Lücke?',calc:s,opts:[pp,...wr],
+   tip:'Nach is/are/was/were und nach have/has kommt immer die 3. Form.',erk:exvErk(v)};
+  return {kind:'text',q:'Schreib die 3. Form in die Lücke:',calc:s,a:[pp],
+   tip:`Die 2. Form ist „${past}“. ${pp===past?'Hier ist die 3. Form gleich.':'Die 3. Form ist anders.'}`,erk:exvErk(v)};
+ },
+ passerk(l){
+  if(l===2){const [s,inf,be,pp,why]=fresh(PBE);const others=['is','are','was','were'].filter(x=>x!==be);
+   return {kind:'mc',q:'Welche Form von „be“ passt?',calc:s.replace('___','___ '+pp),opts:[be,...others],
+    tip:'1. Einzahl oder Mehrzahl? 2. Jetzt (every, usually, today) oder früher (yesterday, last, in 2007)?',
+    erk:`${why}<br>${BE_RULE}`};}
+  if(l===3&&Math.random()<.55){const [s,inf,be,pp,why]=fresh(PBE);
+   const tiles=['is','are','was','were',pp,...ppWrong(inf,pp)];
+   return {kind:'tiles',q:'Bau die Passiv-Form aus den Bausteinen:',calc:s.replace('___','___ ('+inf+')'),tiles,a:[be+' '+pp],
+    tip:'Zwei Bausteine: zuerst die passende Form von be (Einzahl/Mehrzahl, jetzt/früher), dann die 3. Form.',
+    erk:`Richtig: „${esc(s.replace('___',be+' '+pp))}“<br>${why}<br>Passiv = is/are/was/were + <b>3. Form</b> (${inf} → ${pp}).`};}
+  const [s,pas,why]=fresh(l===1?PERK1:PERK);
+  return {kind:'mc',q:'Aktiv oder Passiv?',calc:s,opts:pas?['Passiv','Aktiv']:['Aktiv','Passiv'],
+   tip:'Passiv nur, wenn eine Form von be (am/is/are/was/were) direkt vor einer 3. Form steht. Ein Verb allein oder be + -ing ist Aktiv.',
+   erk:`${why}<br>Regel: <b>Passiv = is / are / was / were + 3. Form</b>.`};
+ },
+ steig(l){
+  if(l===1){const [a,r]=pick(ADJ),sup=Math.random()<.5,[c,s]=steig(a,r),ok=sup?s:c;
+   return {kind:'mc',q:sup?`Wie heißt die höchste Stufe (Superlativ) von „${a}“?`:`Wie heißt die 2. Stufe (Komparativ) von „${a}“?`,opts:[ok,...steigWrong(a,r,sup)],
+    tip:'Kurzes Wort → -er / the -est. Langes Wort → more / the most. Auf -y → -ier / the -iest.',
+    erk:`<b>${a} – ${c} – ${s}</b><br>${STRULE[r]}`};}
+  if(l===2){const [s,ok,w,why]=fresh(CMP2);
+   return {kind:'mc',q:'Was passt in die Lücke?',calc:s,opts:[ok,...w],tip:tipTxt(CMP_TIP),erk:`Richtig: „${esc(s.replace(' (weniger)','').replace('___',ok).replace(' .','.'))}“<br>${why}`};}
+  const [s,ok,extra]=fresh(CMP3);
+  return {kind:'tiles',q:'Bau die richtige Steigerung aus den Bausteinen:',calc:s,tiles:[...ok.split(' '),...extra],a:[ok],
+   tip:tipTxt(CMP_TIP),erk:`Richtig: <b>${esc(ok)}</b><br>${CMP_TIP}`};
+ }
+});
+UEB.leonie.unshift(
+ {id:'u-exf3',gen:'exform3',fach:'Englisch',titel:'3. Form: showed oder shown?',kurz:'Die Verben aus der Ex und weitere, in Merk-Gruppen. Stufe 1–2 antippen, Stufe 3 schreiben',grp:'probe',check:null},
+ {id:'u-passerk',gen:'passerk',fach:'Englisch',titel:'Passiv erkennen, is/are/was/were',kurz:'Aktiv oder Passiv? Einzahl/Mehrzahl, jetzt/früher, Bausteine legen',grp:'probe',check:null},
+ {id:'u-steig',gen:'steig',fach:'Englisch',titel:'Steigerung: as … as, than, the most',kurz:'lazier, the highest, less intelligent than. Antippen und Bausteine legen',grp:'probe',check:null});
+for(const id of ['u-umrechnen','u-traeg','u-napoleon','u-kraft','u-einheit','u-revo']){const t=UEB.leonie.find(x=>x.id===id);if(t&&t.grp==='probe')t.grp='fit';}
+GRP.probe='Englisch: Lücken aus der Ex vom 4.12. schließen';
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
