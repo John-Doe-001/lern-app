@@ -2304,6 +2304,52 @@ UEB.leonie.unshift(
  {id:'u-steig',gen:'steig',fach:'Englisch',titel:'Steigerung: as … as, than, the most',kurz:'lazier, the highest, less intelligent than. Antippen und Bausteine legen',grp:'probe',check:null});
 for(const id of ['u-umrechnen','u-traeg','u-napoleon','u-kraft','u-einheit','u-revo']){const t=UEB.leonie.find(x=>x.id===id);if(t&&t.grp==='probe')t.grp='fit';}
 GRP.probe='Englisch: Lücken aus der Ex vom 4.12. schließen';
+/* ---------- Leonie Geschichte: Napoleon und Deutschland, Vorherrschaft in Europa (Arbeitsblätter) ---------- */
+const NAPD_A=[
+ ['Was bedeutet Mediatisierung?','Beseitigung der Unabhängigkeit kleinerer weltlicher Herrschaften und Eingliederung in größere Territorien bzw. Länder',['Auflösung geistlicher Fürstentümer und Übergabe des Kirchenguts an weltliche Herrscher','ein Wirtschaftskrieg gegen England','ein Bündnis deutscher Fürsten mit Frankreich']],
+ ['Was bedeutet Säkularisation?','Auflösung geistlicher Fürstentümer und Überführung des Kirchenguts in den Besitz weltlicher Herrschaften',['Eingliederung kleiner weltlicher Herrschaften in größere Länder','die Krönung Napoleons zum Kaiser','ein Gesetzbuch für ganz Europa']],
+ ['Mediatisierung: Was wurde aufgelöst?','weltliche Herrschaftsgebiete, z. B. Reichsstädte und Grafschaften',['geistliche Herrschaften, z. B. Klöster und Bistümer','das Königreich England','die Revolutionsarmee']],
+ ['Säkularisation: Was wurde aufgelöst?','geistliche Herrschaften, z. B. Klöster und Bistümer',['weltliche Herrschaften, z. B. Reichsstädte und Grafschaften','die französische Armee','der Rheinbund']],
+ ['Welche deutschen Länder profitierten am meisten von Mediatisierung und Säkularisation?','Bayern, Württemberg, Baden',['Preußen, Österreich, Sachsen','Hamburg, Bremen, Lübeck','Spanien, Italien, England']],
+ ['Wie heißt das Bündnis, das deutsche Fürsten 1806 mit Frankreich schlossen?','Rheinbund',['Deutscher Bund','Heilige Allianz','Nationalkonvent']],
+ ['In welchem Jahr wurde der Rheinbund gegründet?','1806',['1789','1799','1815']],
+ ['Wie reagierte Kaiser Franz II. auf die Gründung des Rheinbunds?','Er legte die Krone des Heiligen Römischen Reiches nieder.',['Er trat dem Rheinbund bei.','Er krönte Napoleon zum Kaiser.','Er erklärte England den Krieg.']],
+ ['Was endete 1806, als Franz II. die Kaiserkrone niederlegte?','das Heilige Römische Reich Deutscher Nation',['die Französische Revolution','der Rheinbund','das Königreich Bayern']],
+ ['Historiker nennen den Rheinbund das „Dritte Deutschland“. Welche sind die beiden anderen?','Preußen und Österreich',['Bayern und Württemberg','Frankreich und England','Baden und Sachsen']],
+ ['Was war die Kontinentalsperre?','ein Wirtschaftskrieg Napoleons gegen England',['eine Mauer an der Grenze zu Österreich','ein Gesetzbuch','ein Bündnis mit Preußen']],
+ ['Gegen welches Land richtete sich die Kontinentalsperre?','England',['Österreich','Spanien','Bayern']],
+ ['Was ist der Code civil?','ein Gesetzbuch, das die Rechte des Einzelnen und des Staates sichert',['ein Wirtschaftskrieg gegen England','ein Bündnis der Rheinbundstaaten','die Auflösung von Klöstern']]];
+const NAPD_B=[
+ ['Warum trennten sich die deutschen Fürsten 1806 bereitwillig „für immer“ vom Reich?','Napoleon sorgte für eine Rangerhöhung und vergrößerte ihr Staatsgebiet; außerdem hatten sie wegen seiner militärischen Überlegenheit kaum eine andere Wahl.',['Der Kaiser Franz II. hatte es ihnen befohlen.','Sie wollten Republiken werden.','England bezahlte sie dafür.']],
+ ['Welche außenpolitischen Ziele verfolgte Napoleon mit dem Rheinbund?','Er sollte Frankreichs Vorfeld im Osten sein, eine Pufferzone bilden und ein Gegengewicht zu Preußen und Österreich sein.',['Er sollte England erobern.','Er sollte den Papst schützen.','Er sollte Frankreich wieder zur Republik machen.']],
+ ['Was bedeutet „Pufferzone“ beim Rheinbund?','ein Gebiet zwischen Frankreich und seinen Gegnern Preußen und Österreich',['ein Lager für Waffen','eine Zone ohne Gesetze','ein neutrales Land wie die Schweiz']],
+ ['Was war die Folge von Napoleons Verträgen und Bündnissen mit Staaten des Heiligen Römischen Reichs?','Die Staaten wurden von Napoleon abhängig (Gründung des Rheinbunds).',['Die Staaten wurden unabhängig von Frankreich.','Napoleon wurde von ihnen abhängig.','Das Reich wurde größer und stärker.']],
+ ['Nenne ein Beispiel für Napoleons militärische Eroberungen.','in Spanien und am Rhein',['in Amerika','in China','in England']],
+ ['Welche „Rangerhöhung“ erhielt Bayern durch Napoleon 1806?','Bayern wurde Königreich.',['Bayern wurde Republik.','Bayern wurde ein Bistum.','Bayern wurde Teil Frankreichs.']],
+ ['Was wurde durch Napoleon in Europa verbreitet?','das Gesetzbuch Code civil',['die Kontinentalsperre gegen Frankreich','die Schreckensherrschaft','die absolute Monarchie']],
+ ['Wie veränderte sich Europa unter Napoleon?','in territorialer und politischer Hinsicht: Grenzen und Herrschaften änderten sich',['gar nicht','nur in der Mode','nur in der Sprache']],
+ ['Ein Kloster wird aufgelöst, seine Ländereien gehen an den König von Bayern. Wie heißt das?','Säkularisation',['Mediatisierung','Kontinentalsperre','Rheinbund']],
+ ['Eine freie Reichsstadt verliert ihre Unabhängigkeit und gehört nun zu Württemberg. Wie heißt das?','Mediatisierung',['Säkularisation','Kontinentalsperre','Code civil']],
+ ['Ein Bistum wird aufgelöst und einem weltlichen Fürsten übergeben. Wie heißt das?','Säkularisation',['Mediatisierung','Rheinbund','Kontinentalsperre']],
+ ['Eine kleine Grafschaft wird in ein größeres Land eingegliedert. Wie heißt das?','Mediatisierung',['Säkularisation','Code civil','Kaiserkrönung']]];
+const NAPD_S=[['Militärische Eroberungen, z. B. in Spanien und am Rhein','Politik Napoleons'],['Wirtschaftskrieg (Kontinentalsperre) gegen England','Politik Napoleons'],['Verträge und Bündnisse mit Staaten des Heiligen Römischen Reichs','Politik Napoleons'],
+ ['Mediatisierung: Auflösung weltlicher Herrschaftsgebiete','Maßnahmen Napoleons'],['Säkularisation: Auflösung geistlicher Herrschaften','Maßnahmen Napoleons'],['Verbreitung des Gesetzbuchs Code civil','Maßnahmen Napoleons']];
+const NAPD_J=[['Napoleon wird geboren.','1769'],['Napoleon wird Erster Konsul.','1799'],['Napoleon krönt sich zum Kaiser.','1804'],['Gründung des Rheinbunds','1806'],['Ende des Heiligen Römischen Reichs Deutscher Nation','1806']];
+Object.assign(GEN,{
+ napd(l){const r=Math.random();
+  const tip='Mediatisierung = weltliche Gebiete (Reichsstädte, Grafschaften) verlieren ihre Unabhängigkeit. Säkularisation = geistliche Gebiete (Klöster, Bistümer) werden weltlich. 1806 Rheinbund → Ende des Reiches.';
+  const mc=([q,ok,w])=>({kind:'mc',q,opts:[ok,...w],tip,erk:`Richtig: <b>${esc(ok)}</b>.`});
+  if(l===1)return mc(fresh(NAPD_A));
+  if(l===2){if(r<.35){const [s,a]=fresh(NAPD_S);return {kind:'mc',q:`Arbeitsblatt „Französische Vorherrschaft in Europa“: Gehört das zur Politik oder zu den Maßnahmen Napoleons? „${s}“`,opts:[a,a==='Politik Napoleons'?'Maßnahmen Napoleons':'Politik Napoleons'],tip:'Politik: Eroberungen, Kontinentalsperre, Bündnisse. Maßnahmen: Mediatisierung, Säkularisation, Code civil.',erk:`Richtig: <b>${a}</b>.`};}
+   if(r<.55){const [e,j]=fresh(NAPD_J);return {kind:'mc',q:`In welchem Jahr? „${e}“`,opts:[j,...['1769','1799','1804','1806'].filter(x=>x!==j)],tip:'1769 Geburt, 1799 Konsul, 1804 Kaiser, 1806 Rheinbund und Ende des Reiches.',erk:`Richtig: <b>${j}</b>.`};}
+   return mc(fresh(r<.8?NAPD_A:NAPD_B));}
+  return mc(fresh(NAPD_B));
+ }
+});
+UEB.leonie.unshift({id:'u-napd',gen:'napd',fach:'Geschichte',titel:'Napoleon, Deutschland und Europa',kurz:'Mediatisierung, Säkularisation, Rheinbund 1806, Ende des Reiches, Kontinentalsperre',grp:'probe',check:null});
+for(const id of ['u-napoleon','u-revo']){const t=UEB.leonie.find(x=>x.id===id);if(t)t.grp='probe';}
+{const L=UEB.leonie,ord=['u-napd','u-napoleon','u-revo'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
+GRP.probe='Proben: Geschichte-Kurzarbeit (Napoleon) und Englisch-Lücken aus der Ex';
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
