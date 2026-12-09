@@ -2350,6 +2350,359 @@ UEB.leonie.unshift({id:'u-napd',gen:'napd',fach:'Geschichte',titel:'Napoleon, De
 for(const id of ['u-napoleon','u-revo']){const t=UEB.leonie.find(x=>x.id===id);if(t)t.grp='probe';}
 {const L=UEB.leonie,ord=['u-napd','u-napoleon','u-revo'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
 GRP.probe='Proben: Geschichte-Kurzarbeit (Napoleon) und Englisch-Lücken aus der Ex';
+/* ---------- Leonie Mathe: 1. Schulaufgabe Mo 14.12. (Terme, Klammern, Dreiecke, Kongruenz, Quadratzahlen) ---------- */
+const MI='−';
+const nz=(a,b)=>{let k;do{k=ri(a,b)}while(!k);return k};
+const sg=()=>Math.random()<.5?1:-1;
+function mono(k,v,first){if(!k)return '0';const a=Math.abs(k);const body=v?(a===1?v:a+v):String(a);return first?(k<0?MI:'')+body:body}
+function sumStr(ts){ts=ts.filter(t=>t[0]!==0);if(!ts.length)return '0';return ts.map((t,i)=>i?(t[0]<0?MI+' ':'+ ')+mono(t[0],t[1]):mono(t[0],t[1],true)).join(' ')}
+function permsT(a){if(a.length<2)return [a];const r=[];a.forEach((x,i)=>permsT([...a.slice(0,i),...a.slice(i+1)]).forEach(p=>r.push([x,...p])));return r}
+function sumAll(ts){ts=ts.filter(t=>t[0]!==0);const s=[sumStr(ts)];permsT(ts).forEach(p=>{const x=sumStr(p);if(!s.includes(x))s.push(x)});return s}
+const TERM_ORD=['x²','xy','x','y','a²','ab','a','b','b²',''];
+function collect(ts){const m=new Map();ts.forEach(([k,v])=>m.set(v,(m.get(v)||0)+k));return [...m].map(([v,k])=>[k,v]).filter(t=>t[0]!==0).sort((p,q)=>TERM_ORD.indexOf(p[1])-TERM_ORD.indexOf(q[1]))}
+const fac=(k,v)=>k<0?`(${mono(k,v,true)})`:mono(k,v,true);
+const mulVar=(v1,v2)=>!v1?v2:!v2?v1:v1===v2?v1+'²':[v1,v2].sort().join('');
+function wrongs4(ok,list,fill){const s=[ok];for(const w of list)if(w&&!s.includes(w)&&s.length<4)s.push(w);let g=0;while(s.length<4&&fill&&g++<40){const w=fill();if(!s.includes(w))s.push(w)}return s.slice(1)}
+function tilesT({q,calc,a,tok,wrong=[],extra=[],tip,erk}){
+ tok=tok||a[0].split(' ');const ex=[];
+ for(const t of extra)if(!tok.includes(t)&&!ex.includes(t))ex.push(t);
+ for(const w of wrong)for(const t of w.split(' '))if(!tok.includes(t)&&!ex.includes(t))ex.push(t);
+ const add=ex.slice(0,3);
+ if(!tok.includes('+')&&!add.includes('+'))add.push('+');
+ if(!tok.includes(MI)&&!add.includes(MI))add.push(MI);
+ return {kind:'tiles',q,calc,tiles:[...tok,...add],a,tip,erk};}
+function erkGroups(terms,res){
+ const vs=[...new Set(terms.map(t=>t[1]))].sort((p,q)=>TERM_ORD.indexOf(p)-TERM_ORD.indexOf(q));
+ return vs.map(v=>{const g=terms.filter(t=>t[1]===v),sum=g.reduce((s,t)=>s+t[0],0);
+  return `${v?v+'-Terme':'Zahlen'}: ${sumStr(g)} = ${sum?mono(sum,v,true):'0'}`}).join('<br>')+`<br>Ergebnis: <b>${sumStr(res)}</b>`}
+
+/* ----- Terme: Begriffe, darstellen, zusammenfassen, multiplizieren ----- */
+const TERM_BEG=[
+ ['Wie heißt die Zahl vor der Variablen, z. B. die 7 in 7x?','Koeffizient',['Variable','Summand','Exponent']],
+ ['Was ist eine Variable?','ein Buchstabe als Platzhalter für eine Zahl',['eine Zahl, die sich nie ändert','das Rechenzeichen zwischen zwei Zahlen','die Klammer um einen Term']],
+ ['Was ist in 5a + 3 die Variable?','a',['5','3','5a']],
+ ['Wie heißt der Koeffizient in −4xy?','−4',['4','xy','x']],
+ ['Welchen Koeffizienten hat x im Term x + 9?','1',['0','9','x']],
+ ['Was ist eine Plusklammer?','eine Klammer, vor der ein Pluszeichen steht',['eine Klammer, in der nur Plus vorkommt','eine Klammer mit einer Zahl davor','eine Klammer, die man nie auflösen darf']],
+ ['Was ist eine Minusklammer?','eine Klammer, vor der ein Minuszeichen steht',['eine Klammer, in der nur Minus vorkommt','eine Klammer mit negativen Zahlen','eine Klammer mit einem Faktor davor']],
+ ['Was passiert beim Auflösen einer Plusklammer?','Die Klammer fällt weg, die Vorzeichen bleiben gleich.',['Alle Vorzeichen drehen sich um.','Nur das erste Vorzeichen dreht sich um.','Man multipliziert alles mit 2.']],
+ ['Was passiert beim Auflösen einer Minusklammer?','Die Klammer fällt weg und ALLE Vorzeichen in der Klammer drehen sich um.',['Die Klammer fällt weg, sonst ändert sich nichts.','Nur das erste Vorzeichen dreht sich um.','Das Minus vor der Klammer wird zum Plus, sonst nichts.']],
+ ['Was bedeutet Ausmultiplizieren?','den Faktor vor der Klammer mit jedem Summanden in der Klammer multiplizieren',['nur den ersten Summanden mit dem Faktor multiplizieren','die Klammer einfach weglassen','alle Zahlen addieren']],
+ ['Was bedeutet Faktorisieren (Ausklammern)?','einen gemeinsamen Faktor vor eine Klammer schreiben, so dass ein Produkt entsteht',['alle Klammern weglassen','den Term mit 2 multiplizieren','gleichartige Terme addieren']],
+ ['Wie hängen Ausmultiplizieren und Faktorisieren zusammen?','Faktorisieren ist die Umkehrung des Ausmultiplizierens.',['Das ist dasselbe.','Sie haben nichts miteinander zu tun.','Faktorisieren geht nur bei Minusklammern.']],
+ ['Wann ist ein Term ein Produktterm?','wenn man als Letztes multipliziert',['wenn irgendwo ein Malpunkt vorkommt','wenn man als Letztes addiert','wenn nur Zahlen vorkommen']],
+ ['Wann ist ein Term ein Summenterm?','wenn man als Letztes addiert oder subtrahiert',['wenn irgendwo ein Plus vorkommt','wenn man als Letztes multipliziert','wenn eine Klammer vorkommt']],
+ ['Welche Terme darf man zusammenfassen (addieren)?','gleichartige Terme, z. B. 3x und 5x',['alle Terme, z. B. 3x und 5y','auch x und x²','nur Zahlen ohne Variable']]];
+const TERM_KL=TERM_BEG.slice(5,12);
+const TERM_ART=[['3 · (x + 2)','Produktterm'],['3x + 2','Summenterm'],['4 · a · b','Produktterm'],['(a + b) − c','Summenterm'],['(x − 1) · (x + 1)','Produktterm'],['2x² − 5x','Summenterm'],['5 · (2a − b)','Produktterm'],['x · y + 7','Summenterm'],['−2 · (x + 3)','Produktterm'],['a + b · c','Summenterm'],['(a + b) · c','Produktterm'],['7 − 2 · x','Summenterm']];
+const TERM_DAR=[
+ ['das Dreifache einer Zahl x, vermindert um 5','3x − 5',['3(x − 5)','5 − 3x','x³ − 5']],
+ ['die Summe aus einer Zahl x und 7, verdoppelt','2(x + 7)',['2x + 7','x + 14','2 + x + 7']],
+ ['das Produkt aus 4 und der Summe von a und b','4(a + b)',['4a + b','4 + a + b','4 + ab']],
+ ['die Differenz aus x und 3, geteilt durch 2','(x − 3) : 2','x − 3 : 2|2 : (x − 3)|x − 6'.split('|')],
+ ['das Quadrat einer Zahl x, vermehrt um 1','x² + 1',['(x + 1)²','2x + 1','x + 1²']],
+ ['der Umfang eines Rechtecks mit den Seiten a und b','2a + 2b',['a · b','a + b','2ab']],
+ ['der Flächeninhalt eines Quadrats mit der Seitenlänge s','s²',['4s','2s','s + s']],
+ ['der Umfang eines gleichseitigen Dreiecks mit der Seitenlänge a','3a',['a³','a + 3','3 + a + a']],
+ ['eine Zahl x um 6 vermindert und das Ergebnis mit 5 multipliziert','5(x − 6)',['5x − 6','x − 6 · 5','6 − 5x']],
+ ['die Hälfte einer Zahl y, vermehrt um 4','y : 2 + 4',['(y + 4) : 2','2y + 4','y − 2 + 4']],
+ ['Ein Heft kostet x Euro, ein Block 2 Euro mehr. Preis für 1 Heft und 1 Block','2x + 2',['x + 2','2x','x + 2x']],
+ ['Lea ist x Jahre alt, ihr Vater ist dreimal so alt. Alter des Vaters in 5 Jahren','3x + 5',['3(x + 5)','x + 15','3 + x + 5']]];
+function termwert(l){
+ const x=l===1?ri(1,9):-ri(1,l===2?6:4);
+ const ts=l===3?[[nz(-5,5),'x²'],[nz(-9,9),'x'],[nz(-9,9),'']]:l===2?[[nz(-9,9),'x'],[nz(-12,12),'']]:[[ri(2,9),'x'],[nz(-12,12),'']];
+ const xs=x<0?`(${zahl(x)})`:zahl(x);
+ const val=ts.reduce((s,[k,v])=>s+k*(v==='x²'?x*x:v==='x'?x:1),0);
+ const sub=ts.map(([k,v],i)=>`${i?(k<0?' − ':' + '):(k<0?'−':'')}${Math.abs(k)}${v==='x²'?' · '+xs+'²':v==='x'?' · '+xs:''}`).join('');
+ return {kind:'num',q:`Berechne den Termwert von T(x) = ${sumStr(ts)} für x = ${zahl(x)}.`,a:val,
+  tip:'Setze die Zahl für x ein. Negative Zahlen in Klammern! Punkt vor Strich. (−2)² = (−2) · (−2) = +4.',
+  erk:`T(${zahl(x)}) = ${sub}<br>= <b>${zahl(val)}</b>`};}
+function termMul(l){
+ const P=[['x','x'],['x','y'],['a','b'],['x',''],['','y'],['a','a']];const [v1,v2]=pick(P);
+ const k1=l===3?nz(-9,9):ri(2,9),k2=l===3?nz(-9,9):ri(2,9),k=k1*k2,V=mulVar(v1,v2);
+ const ok=mono(k,V,true);
+ const w=wrongs4(ok,[mono(k1+k2,V,true),v1===v2?mono(k,v1,true):sumStr([[k1,v1],[k2,v2]]),mono(-k,V,true)],()=>mono(k+nz(-6,6),V,true));
+ return {kind:'mc',q:'Multipliziere:',calc:`${fac(k1,v1)} · ${fac(k2,v2)}`,opts:[ok,...w],
+  tip:'Zahlen mit Zahlen malnehmen, Variablen mit Variablen. x · x = x². Minus mal Minus gibt Plus.',
+  erk:`Zahlen: ${fac(k1,'')} · ${fac(k2,'')} = ${zahl(k)}<br>Variablen: ${[v1,v2].filter(Boolean).join(' · ')||'–'}${v1&&v2?' = '+V:''}<br>Ergebnis: <b>${ok}</b>`};}
+Object.assign(GEN,{
+ terme(l){const r=Math.random();
+  if(l===1){
+   if(r<.3){const [q,ok,w]=fresh(TERM_BEG);return {kind:'mc',q,opts:[ok,...w],tip:'Koeffizient = Zahl vor der Variablen. Variable = Buchstabe. Plus-/Minusklammer: Das Zeichen VOR der Klammer zählt.',erk:`Richtig: <b>${esc(ok)}</b>.`};}
+   if(r<.55){const [s,ok,w]=fresh(TERM_DAR);return {kind:'mc',q:'Welcher Term passt?',calc:s,opts:[ok,...w],tip:'Lies langsam von vorne: Was passiert zuerst? Was danach? Was zuerst gerechnet wird, kommt in Klammern.',erk:`Richtig: <b>${esc(ok)}</b>.`};}
+   if(r<.8){const v=pick(['x','a','y']);let a=ri(2,12),b=ri(2,9);const minus=Math.random()<.45;if(minus&&a<=b)[a,b]=[b+ri(1,4),a];const c=minus?a-b:a+b,op=minus?MI:'+';
+    const ok=mono(c,v,true);
+    return {kind:'mc',q:'Fasse zusammen:',calc:`${a}${v} ${op} ${b}${v}`,opts:[ok,...wrongs4(ok,[mono(c,v+'²',true),mono(a*b,v,true),mono(minus?a+b:a-b,v,true)],()=>mono(c+nz(-3,3),v,true))],
+     tip:`Gleichartige Terme fasst man zusammen, indem man nur die Koeffizienten (die Zahlen) addiert oder subtrahiert. Die Variable ${v} bleibt einfach stehen.`,
+     erk:`${a} ${op} ${b} = ${c}, die Variable bleibt: <b>${ok}</b><br>Wie bei Äpfeln: ${a} Äpfel ${minus?'weniger':'und'} ${b} Äpfel sind ${c} Äpfel, nicht „${c} Äpfel²“.`};}
+   return termwert(1);
+  }
+  if(l===2){
+   if(r<.2){const [t,ok]=fresh(TERM_ART);return {kind:'mc',q:'Ist das ein Summenterm oder ein Produktterm?',calc:t,opts:[ok,ok==='Summenterm'?'Produktterm':'Summenterm'],
+    tip:'Überleg: Was rechnest du ganz zum Schluss? Malnehmen → Produktterm. Plus oder Minus → Summenterm. Klammern zuerst, dann Punkt vor Strich.',
+    erk:`Die letzte Rechnung ist ${ok==='Produktterm'?'ein Malnehmen':'ein Plus oder Minus'}, deshalb ist es ein <b>${ok}</b>.`};}
+   if(r<.6){let ts,res,g=0;do{ts=[[ri(2,9),'x'],[nz(-9,9),'y'],[nz(-9,9),'x'],[nz(-9,9),'y']];res=collect(ts)}while(res.length<2&&g++<20);
+    const fl=ts.map((t,i)=>i===3?[-t[0],t[1]]:t);
+    return tilesT({q:'Fasse zusammen. Tippe die Bausteine in der richtigen Reihenfolge an:',calc:sumStr(ts),a:sumAll(res),wrong:[sumStr(collect(fl))],
+     tip:'Sortiere: alle x zusammen, alle y zusammen. Das Rechenzeichen VOR einem Term gehört zu ihm, z. B. „− 4y“.',erk:erkGroups(ts,res)});}
+   if(r<.8)return termMul(2);
+   return termwert(2);
+  }
+  if(r<.45){let ts,res,g=0;do{ts=shuffle([[ri(1,6),'x²'],[nz(-9,9),'x'],[nz(-9,9),''],[nz(-6,6),'x²'],[nz(-9,9),'x']]);res=collect(ts)}while(res.length<3&&g++<30);
+   const fl=collect(ts.map(t=>t[1]==='x²'?[t[0],'x']:t));
+   return tilesT({q:'Fasse zusammen. Achtung: x² und x sind NICHT gleichartig.',calc:sumStr(ts),a:sumAll(res),wrong:[sumStr(fl)],
+    tip:'x² und x sind verschiedene Sorten, die darf man nicht zusammenfassen. Ordne: erst x², dann x, dann die Zahlen.',erk:erkGroups(ts,res)});}
+  if(r<.75)return termMul(3);
+  return termwert(3);
+ },
+
+/* ----- Klammern auflösen, ausmultiplizieren, faktorisieren ----- */
+ klammer(l){const r=Math.random();
+  const PK='Plusklammer: Klammer weg, Vorzeichen bleiben. Minusklammer: Klammer weg und ALLE Vorzeichen in der Klammer umdrehen.';
+  const AM='Der Faktor vor der Klammer wird mit JEDEM Summanden in der Klammer malgenommen. Auf die Vorzeichen achten!';
+  const FK='Suche den größten Faktor, der in allen Summanden steckt. Schreib ihn vor die Klammer und teile jeden Summanden durch ihn. Probe: wieder ausmultiplizieren!';
+  const ausm=(k,kv,inner)=>inner.map(([c,v])=>[k*c,mulVar(kv,v)]);
+  const ausmErk=(k,kv,inner)=>inner.map(([c,v])=>`${fac(k,kv)} · ${fac(c,v)} = ${mono(k*c,mulVar(kv,v),true)}`).join('<br>');
+  if(l===1){
+   if(r<.2){const [q,ok,w]=fresh(TERM_KL);return {kind:'mc',q,opts:[ok,...w],tip:PK,erk:`Richtig: <b>${esc(ok)}</b>.`};}
+   if(r<.6){const p=ri(2,9),q=ri(1,9),rr=ri(1,9),s=sg(),sig=sg();
+    const inner=[[q,'y'],[s*rr,'']],ok=sumStr([[p,'x'],...inner.map(t=>[sig*t[0],t[1]])]);
+    const w=[];for(const a of [1,-1])for(const b of [1,-1]){const x=sumStr([[p,'x'],[a*q,'y'],[b*s*rr,'']]);if(x!==ok)w.push(x)}
+    return {kind:'mc',q:'Löse die Klammer auf:',calc:`${p}x ${sig<0?MI:'+'} (${sumStr(inner)})`,opts:[ok,...w],tip:PK,
+     erk:sig<0?`Minusklammer: Alle Vorzeichen in der Klammer drehen sich um.<br>Aus ${sumStr(inner)} wird ${sumStr(inner.map(t=>[-t[0],t[1]]))}.<br>Ergebnis: <b>${ok}</b>`:`Plusklammer: Die Klammer fällt einfach weg.<br>Ergebnis: <b>${ok}</b>`};}
+   const k=ri(2,9),inner=[[ri(1,9),'x'],[nz(-9,9),'']],res=ausm(k,'',inner),ok=sumStr(res);
+   const w=wrongs4(ok,[sumStr([res[0],inner[1]]),sumStr([inner[0],res[1]]),sumStr([[res[0][0]+res[1][0],'x']])],()=>sumStr([res[0],[res[1][0]+nz(-5,5),'']]));
+   return {kind:'mc',q:'Multipliziere aus:',calc:`${k}(${sumStr(inner)})`,opts:[ok,...w],tip:AM,erk:`${ausmErk(k,'',inner)}<br>Ergebnis: <b>${ok}</b>`};
+  }
+  if(l===2){
+   if(r<.35){let p,q,rr,s,res,g=0;do{p=ri(2,12);q=ri(1,9);rr=ri(1,9);s=sg();res=collect([[p,'x'],[-q,'x'],[-s*rr,'']])}while(res.length<2&&g++<20);
+    const wr=collect([[p,'x'],[-q,'x'],[s*rr,'']]);const inner=[[q,'x'],[s*rr,'']];
+    return tilesT({q:'Löse die Minusklammer auf und fasse zusammen:',calc:`${p}x ${MI} (${sumStr(inner)})`,a:sumAll(res),wrong:[sumStr(wr)],tip:PK,
+     erk:`Minusklammer: ${p}x ${MI} (${sumStr(inner)}) = ${sumStr([[p,'x'],[-q,'x'],[-s*rr,'']])}<br>Zusammenfassen: <b>${sumStr(res)}</b>`});}
+   if(r<.7){const t=ri(0,2);let k,kv='',inner;
+    if(t===0){k=-ri(2,9);inner=[[ri(1,9),'x'],[nz(-9,9),'']]}
+    else if(t===1){k=ri(2,9);kv='x';inner=[[ri(1,9),'x'],[nz(-9,9),'']]}
+    else{k=ri(2,6);inner=[[ri(1,9),'a'],[nz(-9,9),'b'],[nz(-9,9),'']]}
+    const res=ausm(k,kv,inner),wr=res.map((t,i)=>i?[-t[0],t[1]]:t);
+    return tilesT({q:'Multipliziere aus:',calc:`${k<0?mono(k,kv,true):mono(k,kv,true)}(${sumStr(inner)})`,a:sumAll(res),wrong:[sumStr(wr),sumStr(res.map((t,i)=>i?inner[i]:t))],tip:AM+(kv?' x · x = x².':''),
+     erk:`${ausmErk(k,kv,inner)}<br>Ergebnis: <b>${sumStr(res)}</b>`});}
+   const g=pick([2,3,4,5,6,8,9,10,12]);let a,b;do{a=ri(1,6);b=ri(1,9)}while(gcd(a,b)!==1);const s=sg(),inner=[[a,'x'],[s*b,'']];
+   const exp=ausm(g,'',inner),ok=`${g}(${sumStr(inner)})`;const d=[2,3,4,5,6].find(x=>x<g&&g%x===0);
+   const w=wrongs4(ok,[`${g}(${sumStr([[a,'x'],[s*b*g,'']])})`,d?`${d}(${sumStr(ausm(g/d,'',inner))})`:`${g}x(${sumStr([[a,''],[s*b,'']])})`,`${g}(${sumStr([[a*g,'x'],[s*b,'']])})`],()=>`${g}(${sumStr([[a,'x'],[s*(b+ri(1,4)),'']])})`);
+   return {kind:'mc',q:'Klammere den größten gemeinsamen Faktor aus:',calc:sumStr(exp),opts:[ok,...w],tip:FK,
+    erk:`Größter gemeinsamer Faktor von ${zahl(exp[0][0])} und ${zahl(Math.abs(exp[1][0]))}: <b>${g}</b><br>${sumStr(exp)} = ${g} · ${mono(a,'x',true)} ${s<0?MI:'+'} ${g} · ${b} = <b>${ok}</b><br>Probe: ${g} · (${sumStr(inner)}) = ${sumStr(exp)} ✓`+(d?`<br>${d}(…) wäre nicht vollständig: In der Klammer steckt dann noch ein gemeinsamer Faktor.`:'')};
+  }
+  if(r<.4){const t=ri(0,2);let G,gv='',a,b;
+   do{a=ri(1,6);b=ri(1,9)}while(gcd(a,b)!==1);const s=sg(),inner=[[a,'x'],[s*b,'']];
+   if(t===0)G=pick([2,3,4,5,6,7,8,9]);else if(t===1){G=ri(1,6);gv='x'}else G=-ri(2,8);
+   const exp=ausm(G,gv,inner),F=mono(G,gv,true),tok=[F+'(',...sumStr(inner).split(' '),')'];
+   const wF=t===1?mono(G,'',true)+'(':t===2?mono(-G,'',true)+'(':(G%2===0&&G>2?mono(G/2,'',true)+'(':mono(G,'x',true)+'(');
+   return tilesT({q:G<0?`Klammere ${mono(G,'',true)} aus. Tippe die Bausteine an:`:'Faktorisiere (klammere so viel wie möglich aus). Tippe die Bausteine an:',calc:sumStr(exp),a:[`${F}(${sumStr(inner)})`,tok.join(' ')],tok,
+    extra:[wF,mono(a*Math.abs(G),'x'),mono(b*Math.abs(G),'')],tip:FK+(gv?' Auch ein x kann man ausklammern, wenn es in allen Summanden steckt.':'')+(G<0?' Klammerst du eine negative Zahl aus, drehen sich die Vorzeichen in der Klammer um.':''),
+    erk:`Gemeinsamer Faktor: <b>${F}</b><br>${exp.map((e,n)=>`${mono(e[0],e[1],true)} : ${fac(G,gv)} = ${mono(inner[n][0],inner[n][1],true)}`).join('<br>')}<br>Ergebnis: <b>${F}(${sumStr(inner)})</b>`});}
+  if(r<.7){let k1,k2,i1,i2,res,g=0;do{k1=ri(2,6);k2=nz(-6,6);i1=[[ri(1,5),'x'],[nz(-9,9),'']];i2=[[ri(1,5),'x'],[nz(-9,9),'']];res=collect([...ausm(k1,'',i1),...ausm(k2,'',i2)])}while(res.length<2&&g++<30);
+   const all=[...ausm(k1,'',i1),...ausm(k2,'',i2)],wr=collect([...ausm(k1,'',i1),[k2*i2[0][0],'x'],[-k2*i2[1][0],'']]);
+   return tilesT({q:'Multipliziere aus und fasse zusammen:',calc:`${k1}(${sumStr(i1)}) ${k2<0?MI:'+'} ${Math.abs(k2)}(${sumStr(i2)})`,a:sumAll(res),wrong:[sumStr(wr)],tip:AM+' Das Minus vor der zweiten Zahl gehört zum Faktor!',
+    erk:`Ausmultiplizieren: ${sumStr(all)}<br>${erkGroups(all,res)}`});}
+  let p,k,q,rr,s,res,g=0;do{p=ri(2,12);k=ri(2,6);q=ri(1,5);rr=ri(1,9);s=sg();res=collect([[p,'x'],[-k*q,'x'],[-k*s*rr,'']])}while(res.length<2&&g++<30);
+  const all=[[p,'x'],[-k*q,'x'],[-k*s*rr,'']],wr=collect([[p,'x'],[-k*q,'x'],[k*s*rr,'']]);
+  return tilesT({q:'Multipliziere aus und fasse zusammen:',calc:`${p}x ${MI} ${k}(${sumStr([[q,'x'],[s*rr,'']])})`,a:sumAll(res),wrong:[sumStr(wr)],
+   tip:`Rechne mit −${k} mal jeden Summanden in der Klammer. Minus mal Minus gibt Plus!`,
+   erk:`(−${k}) · ${mono(q,'x',true)} = ${mono(-k*q,'x',true)}<br>(−${k}) · ${fac(s*rr,'')} = ${zahl(-k*s*rr)}<br>Also: ${sumStr(all)}<br>Zusammenfassen: <b>${sumStr(res)}</b>`});
+ },
+
+/* ----- Quadratzahlen ----- */
+ quadrat(l){const r=Math.random();
+  const TIP='Lerne die Quadratzahlen von 1² bis 25² auswendig. Trick: 15² = 225, 25² = 625 (Zahlen mit 5 am Ende: 1·2 = 2 → 225, 2·3 = 6 → 625).';
+  const hi=l===1?15:l===2?20:25,lo=l===1?1:l===2?8:11;
+  if(l===3&&r<.3){const t=ri(0,2);
+   if(t===0){const d=ri(1,9);return {kind:'num',q:`Berechne: 0,${d}²`,a:d*d/100,tip:'0,3² = 0,3 · 0,3. Rechne 3 · 3 = 9 und zähle die Kommastellen: 1 + 1 = 2 Stellen.',erk:`0,${d} · 0,${d} = ${zahl(d*d/100)} (${d} · ${d} = ${d*d}, zwei Nachkommastellen)`};}
+   if(t===1){const d=ri(2,9)*10;return {kind:'num',q:`Berechne: ${d}²`,a:d*d,tip:'30² = 3 · 3 mit zwei Nullen = 900.',erk:`${d/10}² = ${d*d/100}, dazu zwei Nullen: <b>${zahl(d*d)}</b>`};}
+   const n=ri(3,12);const neg=Math.random()<.5;
+   return {kind:'mc',q:`Was ist ${neg?`−${n}²`:`(−${n})²`}?`,opts:neg?[`−${n*n}`,String(n*n),`−${2*n}`]:[String(n*n),`−${n*n}`,String(2*n)],
+    tip:'Bei (−4)² wird die ganze Klammer quadriert: (−4) · (−4) = 16. Bei −4² wird nur die 4 quadriert, das Minus bleibt: −16.',
+    erk:neg?`Ohne Klammer gehört das Quadrat nur zur ${n}: −${n}² = −(${n} · ${n}) = <b>−${n*n}</b>`:`(−${n}) · (−${n}) = <b>${n*n}</b> (Minus mal Minus gibt Plus)`};}
+  const n=ri(lo,hi);
+  if(r<.55)return {kind:'num',q:`Berechne: ${n}²`,a:n*n,tip:TIP,erk:`${n}² = ${n} · ${n} = <b>${zahl(n*n)}</b>`};
+  if(r<.85||l===1)return {kind:'num',q:`Welche positive Zahl ergibt mit sich selbst multipliziert ${zahl(n*n)}?`,a:n,tip:TIP,erk:`${n} · ${n} = ${zahl(n*n)}, also ist die Zahl <b>${n}</b>.`};
+  const no=n*n+pick([1,-1,2,4]);const ist=Math.random()<.5;const z=ist?n*n:no;
+  return {kind:'mc',q:`Ist ${zahl(z)} eine Quadratzahl?`,opts:ist?[`Ja, ${n}²`,'Nein']:['Nein',`Ja, ${n}²`],tip:TIP,erk:ist?`Ja: ${n} · ${n} = ${zahl(n*n)}.`:(()=>{const m=Math.floor(Math.sqrt(z));return `Nein: ${m}² = ${zahl(m*m)} und ${m+1}² = ${zahl((m+1)*(m+1))}, ${zahl(z)} liegt dazwischen.`})()};
+ }
+});
+
+/* ----- Dreiecke: Figuren mit markierten Seiten und Winkeln ----- */
+function triFig(o){
+ const P=o.P||[[30,170],[230,170],[150,40]],N=['A','B','C'],cx=(P[0][0]+P[1][0]+P[2][0])/3,cy=(P[0][1]+P[1][1]+P[2][1])/3;
+ const T=(x,y,s,c='#111',sz=15)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${sz}" font-family="Arial" fill="${c}">${s}</text>`;
+ const un=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);return [dx/L,dy/L]};
+ let g=`<path d="M${P[0]} L${P[1]} L${P[2]} Z" fill="#eef4ff" stroke="#1d5fb4" stroke-width="2.5"/>`,lab='';
+ const SD={a:[1,2],b:[2,0],c:[0,1]};
+ for(const k in o.ang||{}){const s=o.ang[k],i=N.indexOf(k),p=P[i],u=un(p,P[(i+1)%3]),v=un(p,P[(i+2)%3]),R=s.r90?16:24,col=s.hl?'#c0392b':'#1d5fb4';
+  if(s.r90)g+=`<path d="M${p[0]+u[0]*R} ${p[1]+u[1]*R} L${p[0]+(u[0]+v[0])*R} ${p[1]+(u[1]+v[1])*R} L${p[0]+v[0]*R} ${p[1]+v[1]*R}" fill="none" stroke="${col}" stroke-width="2"/><circle cx="${p[0]+(u[0]+v[0])*R*.5}" cy="${p[1]+(u[1]+v[1])*R*.5}" r="2" fill="${col}"/>`;
+  else{const sw=u[0]*v[1]-u[1]*v[0]>0?1:0;g+=`<path d="M${p[0]} ${p[1]} L${p[0]+u[0]*R} ${p[1]+u[1]*R} A${R} ${R} 0 0 ${sw} ${p[0]+v[0]*R} ${p[1]+v[1]*R} Z" fill="${s.hl?'#f6c9c3':'#cfe0fa'}" stroke="${col}" stroke-width="2"/>`}
+  if(s.t){const bx=u[0]+v[0],by=u[1]+v[1],L=Math.hypot(bx,by)||1;lab+=T(p[0]+bx/L*(R+34),p[1]+by/L*(R+34)+5,s.t,col,12)}}
+ for(const k in o.side||{}){const s=o.side[k],[i,j]=SD[k],p=P[i],q=P[j];
+  if(s.hl)g+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#c0392b" stroke-width="6" stroke-linecap="round"/>`;
+  if(s.t){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,L=Math.hypot(q[0]-p[0],q[1]-p[1]);let nx=-(q[1]-p[1])/L,ny=(q[0]-p[0])/L;if(nx*(mx-cx)+ny*(my-cy)<0){nx=-nx;ny=-ny}lab+=T(mx+nx*(16+Math.abs(nx)*30),my+ny*16+5,s.t,s.hl?'#c0392b':'#111',14)}}
+ N.forEach((n,i)=>{const dx=P[i][0]-cx,dy=P[i][1]-cy,L=Math.hypot(dx,dy);lab+=T(P[i][0]+dx/L*14,P[i][1]+dy/L*14+5,n,'#111',15)});
+ return svgW('-30 10 320 190',g+lab,280,o.label||'Dreieck');}
+const P_RECHT=[[[30,165],[230,165],[96,72]],2],P_RECHT2=[[[40,170],[230,170],[40,45]],0],P_GLS=[[40,170],[220,170],[130,40]];
+const SIDE=['a','b','c'],ANG=['α','β','γ'];
+const DREI_F=[
+ ['Wie heißt die längste Seite im rechtwinkligen Dreieck?','Hypotenuse',['Kathete','Schenkel','Basis']],
+ ['Wo liegt die Hypotenuse?','gegenüber dem rechten Winkel',['am rechten Winkel','gegenüber dem kleinsten Winkel','immer unten']],
+ ['Wie heißen die beiden Seiten, die den rechten Winkel bilden?','Katheten',['Hypotenusen','Schenkel','Basen']],
+ ['Wie heißen die zwei gleich langen Seiten im gleichschenkligen Dreieck?','Schenkel',['Katheten','Basen','Hypotenusen']],
+ ['Wie heißt die dritte Seite im gleichschenkligen Dreieck?','Basis',['Schenkel','Hypotenuse','Kathete']],
+ ['Welche Winkel sind im gleichschenkligen Dreieck gleich groß?','die beiden Basiswinkel',['alle drei Winkel','der Winkel an der Spitze und ein Basiswinkel','keine']],
+ ['Wie groß sind die Basiswinkel im gleichschenklig-rechtwinkligen Dreieck?','je 45°',['je 90°','je 60°','je 30°']],
+ ['Ist ein gleichseitiges Dreieck auch gleichschenklig?','Ja, es hat sogar drei gleich lange Seiten.',['Nein, nie.','Nur wenn es rechtwinklig ist.','Nur wenn ein Winkel 90° hat.']],
+ ['Wie groß ist die Innenwinkelsumme im Dreieck?','180°',['360°','90°','270°']],
+ ['Was sagt die Seiten-Winkel-Beziehung?','Der längeren Seite liegt der größere Winkel gegenüber.',['Der längeren Seite liegt der kleinere Winkel gegenüber.','Alle Winkel sind gleich groß.','Die längste Seite liegt neben dem größten Winkel.']],
+ ['Was sagt die Dreiecksungleichung?','Zwei Seiten zusammen sind immer länger als die dritte Seite.',['Alle Seiten sind verschieden lang.','Die Winkel sind zusammen 360°.','Eine Seite ist immer doppelt so lang.']],
+ ['Welcher Winkel liegt der Seite a gegenüber?','α',['β','γ','keiner']],
+ ['Welche Seite liegt dem Winkel γ gegenüber?','c',['a','b','keine']],
+ ['Wie groß ist jeder Winkel im gleichseitigen Dreieck?','60°',['90°','45°','30°']],
+ ['Kann ein Dreieck zwei rechte Winkel haben?','Nein, dann wären es schon 180° ohne den dritten Winkel.',['Ja, immer.','Ja, wenn es gleichseitig ist.','Nur wenn es stumpfwinklig ist.']],
+ ['Ein Winkel ist größer als 90°. Wie heißt das Dreieck?','stumpfwinklig',['spitzwinklig','rechtwinklig','gleichseitig']],
+ ['Alle drei Winkel sind kleiner als 90°. Wie heißt das Dreieck?','spitzwinklig',['rechtwinklig','stumpfwinklig','gleichschenklig']]];
+const DREI_F1=DREI_F.slice(0,11),DREI_F2=DREI_F.slice(5);
+function figBegriff(){const r=Math.random();
+ if(r<.5){const [P,ri90]=pick([P_RECHT,P_RECHT2]),k=ri(0,2),hyp=k===ri90;
+  return {kind:'mc',q:'Das Dreieck ist rechtwinklig. Wie heißt die rote Seite?',img:triFig({P,ang:{[ANG_V[ri90]]:{r90:true}},side:{[SIDE[k]]:{hl:true}}}),ilog:`rechtw. Seite ${SIDE[k]}`,
+   opts:hyp?['Hypotenuse','Kathete','Schenkel','Basis']:['Kathete','Hypotenuse','Schenkel','Basis'],
+   tip:'Die Hypotenuse liegt dem rechten Winkel gegenüber und ist die längste Seite. Die zwei Seiten am rechten Winkel heißen Katheten.',
+   erk:hyp?'Die rote Seite liegt dem rechten Winkel gegenüber: <b>Hypotenuse</b>.':'Die rote Seite ist ein Schenkel des rechten Winkels: <b>Kathete</b>.'};}
+ if(r<.75){const k=ri(0,2),sch=k<2;
+  return {kind:'mc',q:'Das Dreieck ist gleichschenklig (AC = BC). Wie heißt die rote Seite?',img:triFig({P:P_GLS,side:{[SIDE[k]]:{hl:true}}}),ilog:`gls. Seite ${SIDE[k]}`,
+   opts:sch?['Schenkel','Basis','Hypotenuse','Kathete']:['Basis','Schenkel','Hypotenuse','Kathete'],
+   tip:'Die zwei gleich langen Seiten heißen Schenkel. Die dritte Seite heißt Basis.',erk:sch?'Die rote Seite ist eine der beiden gleich langen Seiten: <b>Schenkel</b>.':'Die rote Seite ist die dritte Seite: <b>Basis</b>.'};}
+ const k=ri(0,2),bw=k<2;
+ return {kind:'mc',q:'Das Dreieck ist gleichschenklig (AC = BC). Wie heißt der rote Winkel?',img:triFig({P:P_GLS,ang:{[ANG_V[k]]:{hl:true}}}),ilog:`gls. Winkel bei ${ANG_V[k]}`,
+  opts:bw?['Basiswinkel','Winkel an der Spitze','rechter Winkel','Außenwinkel']:['Winkel an der Spitze','Basiswinkel','rechter Winkel','Außenwinkel'],
+  tip:'Die Winkel an der Basis heißen Basiswinkel, sie sind gleich groß. Der dritte Winkel liegt oben an der Spitze.',erk:bw?'Der Winkel liegt an der Basis: <b>Basiswinkel</b>. Beide Basiswinkel sind gleich groß.':'Der Winkel liegt zwischen den beiden Schenkeln: <b>Winkel an der Spitze</b>.'};}
+const ANG_V=['A','B','C'];
+function triSides(){let x,y,z;do{x=ri(3,12);y=ri(3,12);z=ri(3,12)}while(!(x+y>z&&x+z>y&&y+z>x)||new Set([x,y,z]).size<3);return [x,y,z]}
+GEN.dreieck=function(l){const r=Math.random();
+ const mcF=arr=>{const [q,ok,w]=fresh(arr);return {kind:'mc',q,opts:[ok,...w],tip:'Hypotenuse: gegenüber dem rechten Winkel. Katheten: am rechten Winkel. Schenkel: die gleich langen Seiten. Seite a liegt α gegenüber, b liegt β gegenüber, c liegt γ gegenüber.',erk:`Richtig: <b>${esc(ok)}</b>.`}};
+ if(l===1){
+  if(r<.35){let a,b;do{a=ri(25,110);b=ri(20,120)}while(a+b>=165);const g=180-a-b;
+   return {kind:'num',q:'Wie groß ist der Winkel γ? (Skizze, nicht maßstabsgetreu)',img:dreieckSvg([30,170],[230,170],[90+ri(0,60),30],[`α = ${a}°`,`β = ${b}°`,'γ = ?']),ilog:`α=${a}, β=${b}`,unit:'°',a:g,
+    tip:'Im Dreieck sind alle Winkel zusammen 180° (Innenwinkelsumme).',erk:`γ = 180° − ${a}° − ${b}° = <b>${g}°</b>`};}
+  if(r<.65)return figBegriff();
+  return mcF(DREI_F1);
+ }
+ if(l===2){
+  if(r<.2){if(Math.random()<.5){const g=2*ri(10,70);const bw=(180-g)/2;
+    return {kind:'num',q:'Das Dreieck ist gleichschenklig (AC = BC). Wie groß ist ein Basiswinkel α? (Skizze)',img:dreieckSvg([40,170],[220,170],[130,30],['α = ?','β','γ = '+g+'°']),ilog:`gleichschenklig γ=${g}`,unit:'°',a:bw,
+     tip:'Die beiden Basiswinkel sind gleich groß. Zusammen mit γ ergeben sie 180°.',erk:`α = β = (180° − ${g}°) : 2 = <b>${bw}°</b>`};}
+   const b=ri(20,85);return {kind:'num',q:`Ein gleichschenkliges Dreieck hat den Basiswinkel ${b}°. Wie groß ist der Winkel an der Spitze?`,unit:'°',a:180-2*b,
+    tip:'Beide Basiswinkel sind gleich groß. Alle drei Winkel zusammen: 180°.',erk:`180° − ${b}° − ${b}° = <b>${180-2*b}°</b>`};}
+  if(r<.35){const a=ri(15,75);return {kind:'num',q:`Ein rechtwinkliges Dreieck hat einen Winkel von ${a}°. Wie groß ist der dritte Winkel?`,unit:'°',a:90-a,
+   tip:'Ein Winkel ist 90°. Die anderen beiden sind zusammen auch 90°.',erk:`180° − 90° − ${a}° = <b>${90-a}°</b>`};}
+  if(r<.55){const s=triSides(),big=Math.random()<.5,i=s.indexOf(big?Math.max(...s):Math.min(...s));
+   return {kind:'mc',q:`Dreieck mit a = ${s[0]} cm, b = ${s[1]} cm, c = ${s[2]} cm. Welcher Winkel ist am ${big?'größten':'kleinsten'}?`,opts:[ANG[i],...ANG.filter((x,j)=>j!==i)],
+    tip:'Seiten-Winkel-Beziehung: Der längsten Seite liegt der größte Winkel gegenüber, der kürzesten der kleinste. a ↔ α, b ↔ β, c ↔ γ.',
+    erk:`Die ${big?'längste':'kürzeste'} Seite ist ${SIDE[i]} = ${s[i]} cm. Ihr gegenüber liegt <b>${ANG[i]}</b>.`};}
+  if(r<.75){const ok=Math.random()<.5;let a,b,c;do{a=ri(2,12);b=ri(2,12);c=ok?ri(Math.abs(a-b)+1,a+b-1):a+b+ri(0,4)}while(c<1);
+   return {kind:'mc',q:`Kann man ein Dreieck mit den Seiten ${a} cm, ${b} cm und ${c} cm zeichnen?`,opts:[ok?'Ja':'Nein',ok?'Nein':'Ja'],
+    tip:'Dreiecksungleichung: Die zwei kürzeren Seiten zusammen müssen länger sein als die längste Seite.',erk:ok?`<b>Ja</b>: Jede Seite ist kürzer als die beiden anderen zusammen.`:`<b>Nein</b>: ${Math.min(a,b)} + ${Math.max(a,b)} = ${a+b} ist nicht länger als ${c}.`};}
+  if(r<.85)return figBegriff();
+  return mcF(DREI_F2);
+ }
+ if(r<.25){const k=3*ri(1,15),b=(180-k)/3;
+  return {kind:'num',q:`In einem gleichschenkligen Dreieck ist der Winkel an der Spitze um ${k}° größer als ein Basiswinkel. Wie groß ist ein Basiswinkel?`,unit:'°',a:b,
+   tip:'Basiswinkel = β. Dann ist die Spitze β + '+k+'°. Alle drei: β + β + β + '+k+'° = 180°.',erk:`3 · β + ${k}° = 180° → 3 · β = ${180-k}° → β = <b>${zahl(b)}°</b><br>Probe: ${zahl(b)}° + ${zahl(b)}° + ${zahl(b+k)}° = 180° ✓`};}
+ if(r<.45){const a=ri(2,9),b=ri(a+1,12),max=Math.random()<.5;
+  return {kind:'num',q:`Zwei Seiten eines Dreiecks sind ${a} cm und ${b} cm lang. Wie lang kann die dritte Seite ${max?'höchstens':'mindestens'} sein (ganze cm)?`,unit:'cm',a:max?a+b-1:b-a+1,
+   tip:'Dreiecksungleichung: Die dritte Seite muss kürzer als die Summe und länger als die Differenz der beiden anderen sein.',
+   erk:`Die dritte Seite muss zwischen ${b} − ${a} = ${b-a} cm und ${a} + ${b} = ${a+b} cm liegen (beide Grenzen gehören nicht dazu).<br>${max?'Höchstens':'Mindestens'}: <b>${max?a+b-1:b-a+1} cm</b>`};}
+ if(r<.7){let x,y;do{x=ri(25,100);y=ri(25,100)}while(x+y>=160||Math.abs(x-y)<5||Math.abs(180-x-y-x)<5||Math.abs(180-x-y-y)<5);const W=[x,y,180-x-y],big=Math.random()<.5,i=W.indexOf(big?Math.max(...W):Math.min(...W));
+  return {kind:'mc',q:`Im Dreieck ABC ist α = ${x}° und β = ${y}°. Welche Seite ist am ${big?'längsten':'kürzesten'}?`,opts:[SIDE[i],...SIDE.filter((s,j)=>j!==i)],
+   tip:'Berechne zuerst γ. Dann: Dem größten Winkel liegt die längste Seite gegenüber, dem kleinsten die kürzeste.',
+   erk:`γ = 180° − ${x}° − ${y}° = ${W[2]}°.<br>Der ${big?'größte':'kleinste'} Winkel ist ${ANG[i]} = ${W[i]}°, gegenüber liegt Seite <b>${SIDE[i]}</b>.`};}
+ if(r<.85){let a,b;do{a=ri(25,110);b=ri(20,120)}while(a+b>=165);const g=180-a-b;
+  return {kind:'num',q:`Im Dreieck ist α = ${a}° und β = ${b}°. Wie groß ist der Außenwinkel bei C (Nebenwinkel von γ)?`,unit:'°',a:a+b,
+   tip:'Der Außenwinkel ist 180° − γ. Er ist genauso groß wie α + β.',erk:`γ = 180° − ${a}° − ${b}° = ${g}°. Außenwinkel = 180° − ${g}° = <b>${a+b}°</b> (= α + β)`};}
+ return mcF(DREI_F2);
+};
+
+/* ----- Kongruenz: SSS, SWS, WSW, SSWg, Kongruenzabbildungen ----- */
+const KONG_A=[
+ ['Was bedeutet „kongruent“?','deckungsgleich: gleiche Form und gleiche Größe',['nur gleiche Form','nur gleicher Flächeninhalt','nur gleicher Umfang']],
+ ['Wofür steht SSS?','alle drei Seiten sind gegeben',['drei Winkel sind gegeben','zwei Seiten und ein Winkel','Seite, Seite, Seite und ein Winkel']],
+ ['Wofür steht SWS?','zwei Seiten und der Winkel dazwischen (eingeschlossener Winkel)',['zwei Winkel und die Seite dazwischen','zwei Seiten und irgendein Winkel','drei Seiten und ein Winkel']],
+ ['Wofür steht WSW?','eine Seite und die beiden Winkel, die an ihr anliegen',['zwei Seiten und der Winkel dazwischen','drei Winkel','eine Seite und ein gegenüberliegender Winkel']],
+ ['Wofür steht SSWg?','zwei Seiten und der Gegenwinkel der größeren Seite',['zwei Seiten und der Gegenwinkel der kleineren Seite','zwei Seiten und der Winkel dazwischen','zwei Winkel und eine Seite']],
+ ['Welche Abbildungen sind Kongruenzabbildungen?','Verschiebung, Drehung, Achsenspiegelung (und Punktspiegelung)',['Vergrößerung und Verkleinerung','nur die Verschiebung','Verzerrung und Drehung']],
+ ['Was bleibt bei einer Kongruenzabbildung gleich?','Seitenlängen, Winkelgrößen und Flächeninhalt',['nur die Seitenlängen','nur die Lage','gar nichts']],
+ ['Welche Abbildung ist KEINE Kongruenzabbildung?','Vergrößerung (zentrische Streckung)',['Achsenspiegelung','Drehung','Verschiebung']],
+ ['Zwei Dreiecke sind kongruent. Was heißt das?','Man kann sie genau aufeinanderlegen.',['Sie sind gleich hoch, aber verschieden breit.','Sie haben nur gleiche Winkel.','Sie liegen nebeneinander.']],
+ ['Welche Angaben reichen NICHT, um ein Dreieck eindeutig festzulegen?','drei Winkel (WWW)',['drei Seiten (SSS)','zwei Seiten und der Winkel dazwischen (SWS)','eine Seite und die zwei anliegenden Winkel (WSW)']]];
+const KONG_B=[
+ ['Ein Dreieck wird um 180° um einen Punkt gedreht. Welcher Abbildung entspricht das?','Punktspiegelung',['Achsenspiegelung','Verschiebung','Vergrößerung']],
+ ['Ein Dreieck wird an einer Geraden umgeklappt. Wie heißt die Abbildung?','Achsenspiegelung',['Drehung','Verschiebung','Punktspiegelung']],
+ ['Jeder Punkt wird um dieselbe Strecke in dieselbe Richtung verschoben. Wie heißt die Abbildung?','Verschiebung',['Drehung','Achsenspiegelung','Punktspiegelung']],
+ ['Ein Dreieck wird um einen Punkt Z um 90° gedreht. Wie heißt die Abbildung?','Drehung',['Verschiebung','Achsenspiegelung','Vergrößerung']],
+ ['Bei welcher Abbildung ändert sich der Umlaufsinn (A → B → C erst gegen den Uhrzeigersinn, danach mit dem Uhrzeigersinn)?','Achsenspiegelung',['Verschiebung','Drehung','Punktspiegelung']],
+ ['Warum reichen zwei Seiten und ein Winkel, der der KLEINEREN Seite gegenüberliegt, oft nicht?','Es kann zwei verschiedene Dreiecke geben.',['Dann gibt es nie ein Dreieck.','Das reicht immer.','Dann ist das Dreieck immer rechtwinklig.']],
+ ['Warum reicht WWW (drei Winkel) nicht?','Die Dreiecke haben dieselbe Form, können aber verschieden groß sein.',['Weil drei Winkel nie 180° ergeben.','Doch, das reicht immer.','Weil man Winkel nicht messen kann.']],
+ ['Gegeben sind a = 5 cm und b = 8 cm. Welcher Winkel fehlt für den SSWg-Satz?','β (gegenüber der größeren Seite b)',['α (gegenüber der kleineren Seite a)','γ (zwischen a und b)','keiner, das reicht schon']],
+ ['Gegeben sind b und c. Welcher Winkel fehlt für den SWS-Satz?','α (liegt zwischen b und c)',['β','γ','egal welcher']],
+ ['Gegeben ist die Seite c. Welche Winkel braucht man für den WSW-Satz?','α und β (sie liegen an c an)',['γ und α','γ und β','nur γ']],
+ ['Gegeben sind a und c. Welcher Winkel fehlt für den SWS-Satz?','β (liegt zwischen a und c)',['α','γ','egal welcher']]];
+const KONG_OPT=['kongruent nach SSS','kongruent nach SWS','kongruent nach WSW','kongruent nach SSWg','nicht unbedingt kongruent'];
+const KONG_C=[
+ ['Dreieck ABC und Dreieck DEF: AB = DE, BC = EF, CA = FD','kongruent nach SSS'],
+ ['Dreieck ABC und Dreieck DEF: AB = DE, ∠B = ∠E, BC = EF','kongruent nach SWS'],
+ ['Dreieck ABC und Dreieck DEF: AB = DE, ∠A = ∠D, ∠B = ∠E','kongruent nach WSW'],
+ ['Dreieck ABC und Dreieck DEF: ∠A = ∠D, ∠B = ∠E, ∠C = ∠F','nicht unbedingt kongruent'],
+ ['Dreieck ABC und Dreieck DEF: AB = DE = 7 cm, AC = DF = 5 cm, ∠C = ∠F = 70°','kongruent nach SSWg'],
+ ['Dreieck ABC und Dreieck DEF: AB = DE = 4 cm, AC = DF = 6 cm, ∠C = ∠F = 35°','nicht unbedingt kongruent'],
+ ['Dreieck ABC und Dreieck DEF: AC = DF, ∠A = ∠D, AB = DE','kongruent nach SWS'],
+ ['Dreieck ABC und Dreieck DEF: BC = EF, ∠B = ∠E, ∠C = ∠F','kongruent nach WSW'],
+ ['Dreieck ABC und Dreieck DEF: AB = DE, BC = EF, ∠A = ∠D, und BC ist länger als AB','kongruent nach SSWg']];
+const KONG_WHY={'kongruent nach SSS':'Alle drei Seiten stimmen überein.','kongruent nach SWS':'Zwei Seiten und der Winkel dazwischen stimmen überein.','kongruent nach WSW':'Eine Seite und die beiden anliegenden Winkel stimmen überein.',
+ 'kongruent nach SSWg':'Zwei Seiten und der Winkel, der der größeren Seite gegenüberliegt, stimmen überein.','nicht unbedingt kongruent':'Diese Angaben legen das Dreieck nicht eindeutig fest (WWW oder Winkel gegenüber der kleineren Seite).'};
+function kongFall(allowBad){
+ const t=pick(allowBad?['SSS','SWS','WSW','SSWg','SSWg','SSW','WWW']:['SSS','SWS','WSW']);const k=ri(0,2),[i,j]=[0,1,2].filter(x=>x!==k);
+ let giv,mark,why,ans;
+ if(t==='SSS'){const s=triSides();giv=s.map((x,n)=>[SIDE[n],x+' cm',1]);why='Alle drei Seiten sind gegeben.';ans='SSS'}
+ if(t==='SWS'){giv=[[SIDE[i],ri(3,12)+' cm',1],[SIDE[j],ri(3,12)+' cm',1],[ANG[k],ri(30,120)+'°',0]];why=`Der Winkel ${ANG[k]} liegt zwischen den Seiten ${SIDE[i]} und ${SIDE[j]}.`;ans='SWS'}
+ if(t==='WSW'){const x=ri(30,80),y=ri(30,80);giv=[[SIDE[k],ri(3,12)+' cm',1],[ANG[i],x+'°',0],[ANG[j],y+'°',0]];why=`Die Winkel ${ANG[i]} und ${ANG[j]} liegen beide an der Seite ${SIDE[k]} an.`;ans='WSW'}
+ if(t==='SSWg'||t==='SSW'){const big=t==='SSWg';let L,S,w;do{L=ri(7,12);S=ri(3,L-2);w=ri(big?30:20,big?110:60)}while(!big&&L*Math.sin(w*Math.PI/180)>=S-0.3);
+  giv=[[SIDE[k],(big?L:S)+' cm',1],[SIDE[i],(big?S:L)+' cm',1],[ANG[k],w+'°',0]];
+  why=big?`Der Winkel ${ANG[k]} liegt der größeren Seite ${SIDE[k]} gegenüber.`:`Der Winkel ${ANG[k]} liegt der KLEINEREN Seite ${SIDE[k]} gegenüber. Dann kann es zwei verschiedene Dreiecke geben.`;ans=big?'SSWg':'nicht eindeutig'}
+ if(t==='WWW'){const x=ri(30,80),y=ri(30,80);giv=[[ANG[0],x+'°',0],[ANG[1],y+'°',0],[ANG[2],(180-x-y)+'°',0]];why='Nur Winkel: Die Form ist klar, aber nicht die Größe.';ans='nicht eindeutig'}
+ return {giv:shuffle(giv),why,ans}}
+function kongTask(l,fig){
+ const f=kongFall(l>1),OPT=['SSS','SWS','WSW','SSWg','nicht eindeutig'];
+ const opts=[f.ans,...shuffle(OPT.filter(x=>x!==f.ans)).slice(0,3)];
+ const tip='SSS: drei Seiten. SWS: Winkel liegt ZWISCHEN den Seiten. WSW: Seite liegt zwischen den Winkeln. SSWg: Winkel liegt der GRÖSSEREN Seite gegenüber. Seite a liegt α gegenüber, b liegt β gegenüber, c liegt γ gegenüber.';
+ const txt=f.giv.map(g=>`${g[0]} = ${g[1]}`).join(', ');
+ if(fig){const side={},ang={};f.giv.forEach(g=>{if(g[2])side[g[0]]={hl:true,t:`${g[0]} = ${g[1]}`};else ang[ANG_V[ANG.indexOf(g[0])]]={hl:true,t:`${g[0]} = ${g[1]}`}});
+  return {kind:'mc',q:'Rot ist gegeben. Welcher Kongruenzsatz passt? (Skizze, nicht maßstabsgetreu)',img:triFig({side,ang}),ilog:txt,opts,tip,erk:`${f.why}<br>Also: <b>${f.ans}</b>.`};}
+ return {kind:'mc',q:'Gegeben ist ein Dreieck mit diesen Stücken. Ist es eindeutig festgelegt? Nach welchem Satz?',calc:txt,opts,tip,erk:`${f.why}<br>Also: <b>${f.ans}</b>.`};}
+GEN.kongruenz=function(l){const r=Math.random();
+ const mc=(arr,tip)=>{const [q,ok,w]=fresh(arr);return {kind:'mc',q,opts:[ok,...w],tip,erk:`Richtig: <b>${esc(ok)}</b>.`}};
+ const TK='Kongruenzabbildungen: Verschiebung, Drehung, Achsenspiegelung, Punktspiegelung. Sie ändern nur die Lage, nicht Form und Größe.';
+ if(l===1){if(r<.5)return kongTask(1,true);return mc(KONG_A,TK+' Kongruent = deckungsgleich.');}
+ if(l===2){if(r<.35)return kongTask(2,true);if(r<.7)return kongTask(2,false);return mc(KONG_B,TK);}
+ if(r<.35){const [s,ok]=fresh(KONG_C);return {kind:'mc',q:'Was kann man über die beiden Dreiecke sagen?',calc:s,opts:[ok,...shuffle(KONG_OPT.filter(x=>x!==ok)).slice(0,3)],
+  tip:'Zeichne beide Dreiecke grob auf. Markiere die gleichen Stücke. Liegt der Winkel zwischen den Seiten (SWS)? An der Seite (WSW)? Gegenüber der größeren Seite (SSWg)?',erk:`${KONG_WHY[ok]}<br>Also: <b>${ok}</b>.`};}
+ if(r<.75)return kongTask(3,Math.random()<.4);
+ return mc(KONG_B,TK);
+};
+
+UEB.leonie.unshift(
+ {id:'u-terme',gen:'terme',fach:'Mathe',titel:'Terme: Begriffe, zusammenfassen, malnehmen',kurz:'Koeffizient, Variable, Summen-/Produktterm, Terme aufstellen, 3x + 5x, 3a · 4b, Termwert',grp:'probe',check:null},
+ {id:'u-klammer',gen:'klammer',fach:'Mathe',titel:'Klammern: auflösen, ausmultiplizieren, ausklammern',kurz:'Plus- und Minusklammer, 3(2x − 5), 6x + 9 = 3(2x + 3)',grp:'probe',check:null},
+ {id:'u-kong',gen:'kongruenz',fach:'Mathe',titel:'Kongruenz: SSS, SWS, WSW, SSWg',kurz:'Welcher Satz passt? Eindeutig oder nicht? Kongruenzabbildungen',grp:'probe',check:null},
+ {id:'u-quadrat',gen:'quadrat',fach:'Mathe',titel:'Quadratzahlen',kurz:'1² bis 25², rückwärts, (−7)² und −7², 0,3², 40²',grp:'probe',check:null});
+{const d=UEB.leonie.find(t=>t.id==='u-dreieck');if(d)Object.assign(d,{titel:'Dreiecke: Fachbegriffe und Winkel',kurz:'Hypotenuse, Kathete, Schenkel, Basis, Winkelsumme, Seiten-Winkel-Beziehung, Dreiecksungleichung',grp:'probe'});}
+for(const id of ['u-exf3','u-passerk','u-steig']){const t=UEB.leonie.find(x=>x.id===id);if(t&&t.grp==='probe')t.grp='fit';}
+{const L=UEB.leonie,ord=['u-terme','u-klammer','u-dreieck','u-kong','u-quadrat','u-napd','u-napoleon','u-revo'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
+GRP.probe='Proben: Mathe-Schulaufgabe Mo 14.12. und Geschichte-Kurzarbeit';
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
