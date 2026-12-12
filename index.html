@@ -2703,6 +2703,139 @@ UEB.leonie.unshift(
 for(const id of ['u-exf3','u-passerk','u-steig']){const t=UEB.leonie.find(x=>x.id===id);if(t&&t.grp==='probe')t.grp='fit';}
 {const L=UEB.leonie,ord=['u-terme','u-klammer','u-dreieck','u-kong','u-quadrat','u-napd','u-napoleon','u-revo'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
 GRP.probe='Proben: Mathe-Schulaufgabe Mo 14.12. und Geschichte-Kurzarbeit';
+/* ---------- Leonie Mathe: Grundwissen Buch S. 6–7, 14–15 und vermischte Übungen S. 62–63 ---------- */
+const SUPD={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function decStr(D,e){/* Ziffern D (String, eine Stelle vor dem Komma gedacht) mal 10^(e-(D.length-1)) */let k=e-(D.length-1);let s;
+ if(k>=0)s=D+'0'.repeat(k);else{const pad=D.padStart(-k+1,'0');s=pad.slice(0,pad.length+k)+','+pad.slice(pad.length+k);s=s.replace(/0+$/,'').replace(/,$/,'')}
+ let [i,d]=s.split(',');i=i.replace(/^0+(?=\d)/,'');if(i.length>=4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return i+(d?','+d:'')}
+const sup=n=>String(n).split('').map(c=>SUPD[c]||c).join('');
+function frac(z,n){if(n<0){z=-z;n=-n}const g=gcd(Math.abs(z),n)||1;z/=g;n/=g;return n===1?zahl(z):(z<0?MI:'')+Math.abs(z)+'/'+n}
+const fracP=(z,n)=>z<0?`(${frac(z,n)})`:frac(z,n);
+/* ----- S. 6–7: rationale Zahlen und Potenzen ----- */
+const VORS=[['Kilo','10³'],['Mega','10⁶'],['Hekto','10²'],['Dezi','10⁻¹'],['Zenti','10⁻²'],['Milli','10⁻³'],['Mikro','10⁻⁶'],['Nano','10⁻⁹']];
+function zp(m,e){return `${zahl(m)} · 10${sup(e)}`}
+GEN.grundw=function(l){const r=Math.random();
+ if(l===1){
+  if(r<.25){const n=pick([2,3,4,5,6,8,10,12]),z1=ri(1,n-1),m=pick([2,3,4,6,8]),z2=ri(1,m-1),s1=sg(),s2=sg(),N=n*m/gcd(n,m),Z=s1*z1*N/n+s2*z2*N/m;
+   const ok=frac(Z,N);const w=wrongs4(ok,[frac(s1*z1+s2*z2,n+m),frac(-Z,N),frac(Z+s2*2*z2*N/m,N)],()=>frac(Z+nz(-3,3),N));
+   return {kind:'mc',q:'Berechne und kürze:',calc:`${frac(s1*z1,n)} ${s2<0?MI:'+'} ${frac(z2,m)}`,opts:[ok,...w],tip:'Erst auf den gleichen Nenner bringen (Hauptnenner), dann nur die Zähler addieren oder subtrahieren. Nenner nie addieren!',
+    erk:`Hauptnenner ${N}: ${frac(s1*z1,n)} = ${s1*z1*N/n}/${N}, ${frac(z2,m)} = ${z2*N/m}/${N}<br>${s1*z1*N/n} ${s2<0?MI:'+'} ${z2*N/m} = ${Z}, also ${Z}/${N} = <b>${ok}</b>`};}
+  if(r<.5){const a=ri(2,6),n=ri(2,4),neg=Math.random()<.5;const v=neg?-(a**n):(-a)**n;
+   return {kind:'num',q:`Berechne: ${neg?`−${a}${sup(n)}`:`(−${a})${sup(n)}`}`,a:v,tip:'(−3)⁴: Die Klammer wird mit potenziert, gerade Hochzahl → Plus, ungerade → Minus. −3⁴: Nur die 3 wird potenziert, das Minus bleibt vorne.',
+    erk:neg?`Nur ${a} wird potenziert: ${a}${sup(n)} = ${a**n}, das Minus bleibt: <b>${zahl(v)}</b>`:`${Array(n).fill('(−'+a+')').join(' · ')} = <b>${zahl(v)}</b> (${n%2?'ungerade':'gerade'} Hochzahl → ${n%2?'Minus':'Plus'})`};}
+  if(r<.75){const [p,e]=fresh(VORS);return {kind:'mc',q:`Welche Zehnerpotenz gehört zur Vorsilbe „${p}“?`,opts:[e,...shuffle(VORS.filter(x=>x[0]!==p).map(x=>x[1])).slice(0,3)],
+   tip:'Kilo = 1000 = 10³, Mega = Million = 10⁶, Milli = Tausendstel = 10⁻³, Mikro = Millionstel = 10⁻⁶, Zenti = Hundertstel, Dezi = Zehntel.',erk:`${p} = <b>${e}</b>`};}
+  const d=pick([[1,2],[1,4],[3,4],[1,5],[2,5],[3,8],[5,8],[1,8],[7,20],[3,25]]);
+  return {kind:'num',q:`Wandle in eine Dezimalzahl um: ${d[0]}/${d[1]}`,a:d[0]/d[1],tip:'Teile den Zähler durch den Nenner, oder erweitere auf 10, 100 oder 1000.',erk:`${d[0]} : ${d[1]} = <b>${zahl(d[0]/d[1])}</b>`};
+ }
+ if(l===2){
+  if(r<.3){const M10=ri(11,99),m=M10/10,e=pick([2,3,4,5,6,-2,-3,-4,-5]);const D=String(M10),disp=decStr(D,e);
+   const to=Math.random()<.5;
+   if(to){const ok=zp(m,e);return {kind:'mc',q:'Schreibe als Zehnerpotenz mit einer Stelle vor dem Komma:',calc:disp,opts:[ok,zp(m,-e),zp(m,e+(e>0?1:-1)),zp(m*10,e-1)].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4),
+    tip:'Komma so verschieben, dass genau eine Ziffer (nicht 0) davor steht. Zähle die Stellen: nach links verschoben → positive Hochzahl, nach rechts → negative Hochzahl.',erk:`Das Komma wandert ${Math.abs(e)} Stellen ${e>0?'nach links':'nach rechts'}: <b>${ok}</b>`};}
+   return {kind:'mc',q:'Gib ohne Zehnerpotenz an:',calc:zp(m,e),opts:[disp,decStr(D,-e),decStr(D,e+1),decStr(D,e-1)].filter((x,i,a)=>a.indexOf(x)===i),
+    tip:'10³ heißt: Komma 3 Stellen nach rechts. 10⁻³ heißt: Komma 3 Stellen nach links.',erk:`Komma ${Math.abs(e)} Stellen nach ${e>0?'rechts':'links'}: <b>${disp}</b>`};}
+  if(r<.55){const a=pick([2,3,4,5,10]),n=ri(2,a===10?3:a===2?4:3);const ok=a===10?'0,'+'0'.repeat(n-1)+'1':'1/'+a**n;
+   return {kind:'mc',q:`Berechne: ${a}${sup(-n)}`,opts:[ok,MI+a**n,MI+a*n,'1/'+a*n].filter((x,i,arr)=>arr.indexOf(x)===i),tip:'Negative Hochzahl heißt: Kehrwert. a⁻ⁿ = 1/aⁿ. Das Ergebnis ist NICHT negativ!',erk:`${a}${sup(-n)} = 1/${a}${sup(n)} = 1/${a**n}${a===10?' = '+ok:''} → <b>${ok}</b>`};}
+  if(r<.8){const n1=ri(2,4),d1=ri(3,9),n2=ri(2,5),d2=ri(3,9),s=sg(),div=Math.random()<.4;
+   const Z=div?s*n1*d2:s*n1*n2,N=div?d1*n2:d1*d2,ok=frac(Z,N);
+   return {kind:'mc',q:'Berechne und kürze:',calc:`${frac(s*n1,d1)} ${div?':':'·'} ${fracP(n2,d2)}`,opts:[ok,...wrongs4(ok,[frac(-Z,N),div?frac(s*n1*n2,d1*d2):frac(s*n1*d2,d1*n2),frac(s*(n1+n2),d1+d2)],()=>frac(Z+nz(-4,4),N))],
+    tip:'Mal: Zähler mal Zähler, Nenner mal Nenner. Geteilt: mit dem Kehrwert malnehmen. Vorzeichen: gleiche Zeichen → Plus, verschiedene → Minus.',
+    erk:`${div?`Kehrwert: ${frac(s*n1,d1)} · ${frac(d2,n2)}<br>`:''}Zähler: ${s*n1} · ${div?d2:n2} = ${Z}, Nenner: ${d1} · ${div?n2:d2} = ${N}<br>Gekürzt: <b>${ok}</b>`};}
+  const a=ri(-60,60)/10||1.5,b=ri(-60,60)/100||-2.07;const v=Math.round((a+b)*100)/100;
+  return {kind:'num',q:`Berechne: ${zahl(a)} ${b<0?MI:'+'} ${zahl(Math.abs(b))}`,a:v,tip:'Bei gleichen Vorzeichen: Beträge addieren, Vorzeichen bleibt. Bei verschiedenen: Größeren Betrag minus kleineren, Vorzeichen der Zahl mit dem größeren Betrag.',
+   erk:`${zahl(a)} ${b<0?MI:'+'} ${zahl(Math.abs(b))} = <b>${zahl(v)}</b>`};
+ }
+ if(r<.4){const t=ri(0,3);const k1=ri(2,6),k2=ri(2,6),m=ri(2,5),n=ri(2,5),v=pick(['x','a','p','y']);
+  let calc,ok,w,erk;
+  if(t===0){calc=`${k1}${v}${sup(m)} · ${k2}${v}${sup(n)}`;ok=`${k1*k2}${v}${sup(m+n)}`;w=[`${k1*k2}${v}${sup(m*n)}`,`${k1+k2}${v}${sup(m+n)}`,`${k1*k2}${v}${sup(Math.max(m,n))}`];erk=`Zahlen: ${k1} · ${k2} = ${k1*k2}. Gleiche Basis: Hochzahlen addieren: ${m} + ${n} = ${m+n}. → <b>${ok}</b>`}
+  else if(t===1){const M=m+n;calc=`${v}${sup(M)} : ${v}${sup(n)}`;ok=`${v}${sup(m)}`;w=[`${v}${sup(M+n)}`,`${v}${sup(M*n)}`,`1`];erk=`Gleiche Basis: Hochzahlen subtrahieren: ${M} − ${n} = ${m}. → <b>${ok}</b>`}
+  else if(t===2){calc=`(${v}${sup(m)})${sup(n)}`;ok=`${v}${sup(m*n)}`;w=[`${v}${sup(m+n)}`,`${n}${v}${sup(m)}`,`${v}${sup(m**n)}`];erk=`Potenz potenzieren: Hochzahlen malnehmen: ${m} · ${n} = ${m*n}. → <b>${ok}</b>`}
+  else{const b=ri(2,5);calc=`(−${b})${sup(3)}`;ok=MI+b**3;w=[String(b**3),MI+3*b,String(3*b)];erk=`(−${b}) · (−${b}) · (−${b}) = <b>${ok}</b> (ungerade Hochzahl → Minus)`}
+  return {kind:'mc',q:'Vereinfache bzw. berechne:',calc,opts:[ok,...wrongs4(ok,w,()=>`${v}${sup(ri(2,12))}`)],tip:'aᵐ · aⁿ = aᵐ⁺ⁿ (addieren). aᵐ : aⁿ = aᵐ⁻ⁿ (subtrahieren). (aᵐ)ⁿ = aᵐ·ⁿ (malnehmen).',erk};}
+ if(r<.6){const a=ri(2,5),n=ri(2,3),q=ri(2,3);
+  return {kind:'mc',q:`Berechne: (1/${q})${sup(-n)}`,opts:[String(q**n),'1/'+q**n,MI+q**n,String(q*n)].filter((x,i,arr)=>arr.indexOf(x)===i),tip:'Negative Hochzahl: Kehrwert nehmen. Der Kehrwert von 1/3 ist 3.',erk:`(1/${q})${sup(-n)} = ${q}${sup(n)} = <b>${q**n}</b>`};}
+ return GEN.grundw(ri(1,2));
+};
+/* ----- S. 14–15: Winkel an Geraden, Innenwinkel, Vierecke, Flächen ----- */
+function parFig(th,given,ask){/* given/ask: [line 0=g oben,1=h unten, pos 0..3] */
+ const Y=[60,150],cx=[150+45/Math.tan(th*Math.PI/180),150-45/Math.tan(th*Math.PI/180)];
+ const T=(x,y,s,c)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="14" font-family="Arial" fill="${c}">${s}</text>`;
+ const span=[[0,th],[th,180],[180,180+th],[180+th,360]];
+ const arc=([ln,p],lab,col,fill)=>{const P=[cx[ln],Y[ln]],R=22,[a0,a1]=span[p].map(d=>d*Math.PI/180),am=(a0+a1)/2;
+  return `<path d="M${P[0]} ${P[1]} L${P[0]+R*Math.cos(a0)} ${P[1]-R*Math.sin(a0)} A${R} ${R} 0 0 0 ${P[0]+R*Math.cos(a1)} ${P[1]-R*Math.sin(a1)} Z" fill="${fill}" stroke="${col}" stroke-width="2"/>`+T(P[0]+(R+16)*Math.cos(am),P[1]-(R+16)*Math.sin(am)+5,lab,col)};
+ const dx=Math.cos(th*Math.PI/180),dy=Math.sin(th*Math.PI/180),L=150/dy;
+ const g=`<line x1="10" y1="60" x2="290" y2="60" stroke="#1d5fb4" stroke-width="2.5"/><line x1="10" y1="150" x2="290" y2="150" stroke="#1d5fb4" stroke-width="2.5"/>${T(282,52,'g','#1d5fb4')}${T(282,142,'h','#1d5fb4')}`+
+  `<line x1="${cx[1]-dx*L*.3}" y1="${150+dy*L*.3}" x2="${cx[0]+dx*L*.3}" y2="${60-dy*L*.3}" stroke="#111" stroke-width="2.5"/>`;
+ return svgW('0 0 300 210',g+arc(given[0],given[1],'#1d5fb4','#cfe0fa')+arc(ask,'α','#c0392b','#f6c9c3'),280,'Parallele Geraden');}
+const PAR_PAIRS=[...[0,1,2,3].map(k=>[[0,k],[1,k],'Stufenwinkel']),[[0,2],[1,0],'Wechselwinkel'],[[0,3],[1,1],'Wechselwinkel'],[[0,0],[1,2],'Wechselwinkel'],[[0,1],[1,3],'Wechselwinkel'],
+ [[0,3],[1,0],'Ergänzungswinkel'],[[0,2],[1,1],'Ergänzungswinkel'],...[0,1].flatMap(ln=>[[[ln,0],[ln,2],'Scheitelwinkel'],[[ln,1],[ln,3],'Scheitelwinkel'],[[ln,0],[ln,1],'Nebenwinkel'],[[ln,2],[ln,3],'Nebenwinkel'],[[ln,1],[ln,2],'Nebenwinkel'],[[ln,3],[ln,0],'Nebenwinkel']])];
+const PAR_RULE={Stufenwinkel:'Stufenwinkel (F-Winkel) an parallelen Geraden sind gleich groß.',Wechselwinkel:'Wechselwinkel (Z-Winkel) an parallelen Geraden sind gleich groß.',Ergänzungswinkel:'Ergänzungswinkel (E-Winkel) an parallelen Geraden ergänzen sich zu 180°.',Scheitelwinkel:'Scheitelwinkel sind gleich groß.',Nebenwinkel:'Nebenwinkel ergänzen sich zu 180°.'};
+const VIER=[
+ ['Nur eine Diagonale liegt auf einer Symmetrieachse.','Drachenviereck',['Raute','Quadrat','Trapez']],
+ ['Beide Diagonalen liegen auf Symmetrieachsen, alle vier Seiten sind gleich lang.','Raute',['Drachenviereck','Trapez','Parallelogramm']],
+ ['Zwei gegenüberliegende Seiten sind parallel, aber nicht gleich lang.','Trapez',['Parallelogramm','Raute','Drachenviereck']],
+ ['Je zwei gegenüberliegende Seiten sind parallel und gleich lang.','Parallelogramm',['Trapez','Drachenviereck','Dreieck']],
+ ['Wie groß ist die Summe der Innenwinkel im Viereck?','360°',['180°','270°','540°']],
+ ['Wie berechnet man den Flächeninhalt eines Trapezes?','A = ½ · (a + c) · h',['A = a · c · h','A = (a + c) · h','A = ½ · a · h']],
+ ['Wie berechnet man den Flächeninhalt einer Raute oder eines Drachenvierecks?','A = ½ · e · f (e, f sind die Diagonalen)',['A = e · f','A = a · b','A = ½ · a · h']],
+ ['Wie berechnet man den Flächeninhalt eines Parallelogramms?','A = g · h',['A = ½ · g · h','A = a · b · h','A = 2 · (a + b)']],
+ ['Was ist die Höhe h im Dreieck?','der Abstand eines Eckpunkts von der gegenüberliegenden Grundseite',['die längste Seite','die Strecke vom Eckpunkt zur Seitenmitte','die Hälfte der Grundseite']],
+ ['Für den Außenwinkel α′ im Dreieck gilt:','α′ = β + γ',['α′ = α + β','α′ = 90° − α','α′ = 360° − α']]];
+GEN.parallel=function(l){const r=Math.random();
+ const TP='Stufenwinkel (F) und Wechselwinkel (Z) sind gleich groß. Ergänzungswinkel (E) und Nebenwinkel geben zusammen 180°. Scheitelwinkel sind gleich groß.';
+ if(r<(l===1?.6:.4)){const th=ri(35,75),[A,B,name]=pick(PAR_PAIRS.filter(p=>l>1||p[2]!=='Ergänzungswinkel'||Math.random()<.5));const sw=Math.random()<.5,[gv,as]=sw?[B,A]:[A,B];
+  const val=p=>p[1]%2===0?th:180-th,gval=val(gv),av=val(as);
+  if(Math.random()<.5)return {kind:'mc',q:'g ∥ h. Wie heißt das Winkelpaar aus dem blauen und dem roten Winkel?',img:parFig(th,[gv,''],as),ilog:name,opts:[name,...shuffle(['Stufenwinkel','Wechselwinkel','Ergänzungswinkel','Scheitelwinkel','Nebenwinkel'].filter(x=>x!==name)).slice(0,3)],tip:'F-Form = Stufenwinkel, Z-Form = Wechselwinkel, C/E-Form zwischen den Parallelen auf derselben Seite = Ergänzungswinkel. Am selben Schnittpunkt: gegenüber = Scheitelwinkel, nebeneinander = Nebenwinkel.',erk:`Das ist ein <b>${name}</b>-Paar. ${PAR_RULE[name]}`};
+  return {kind:'num',q:'g ∥ h. Wie groß ist der rote Winkel α?',img:parFig(th,[gv,gval+'°'],as),ilog:`${name} ${gval}`,unit:'°',a:av,tip:TP,erk:`Die Winkel sind ${name}. ${PAR_RULE[name]}<br>α = ${av===gval?gval+'°':'180° − '+gval+'° '}= <b>${av}°</b>`};}
+ if(r<.6){if(Math.random()<.5){let a,b,c;do{a=ri(50,130);b=ri(50,130);c=ri(50,130)}while(360-a-b-c<30||360-a-b-c>170);
+   return {kind:'num',q:`Im Viereck ABCD ist α = ${a}°, β = ${b}° und γ = ${c}°. Wie groß ist δ?`,unit:'°',a:360-a-b-c,tip:'Im Viereck sind alle Innenwinkel zusammen 360°.',erk:`δ = 360° − ${a}° − ${b}° − ${c}° = <b>${360-a-b-c}°</b>`};}
+  let b,g;do{b=ri(25,100);g=ri(25,100)}while(b+g>=165);
+  return {kind:'num',q:`Im Dreieck ABC ist β = ${b}° und γ = ${g}°. Wie groß ist der Außenwinkel α′ bei A?`,unit:'°',a:b+g,tip:'Der Außenwinkel ist so groß wie die beiden nicht anliegenden Innenwinkel zusammen: α′ = β + γ.',erk:`α′ = β + γ = ${b}° + ${g}° = <b>${b+g}°</b><br>(Oder: α = ${180-b-g}°, α′ = 180° − α.)`};}
+ if(r<.8||l===1){const [q,ok,w]=fresh(VIER),st=!/[?:]$/.test(q);return {kind:'mc',q:st?'Für welches Viereck gilt das?':q,calc:st?q:undefined,opts:[ok,...w],tip:'Trapez: ein Paar parallele Seiten. Parallelogramm: zwei Paare. Raute: alle Seiten gleich. Drachen: eine Diagonale ist Symmetrieachse.',erk:`Richtig: <b>${esc(ok)}</b>.`};}
+ const t=ri(0,4);
+ if(t===0){const c=ri(3,12),h=ri(1,9);return {kind:'num',q:`Dreieck ABC: c = ${c} cm, h_c = ${zahl(h/10)} dm. Flächeninhalt in cm²?`,unit:'cm²',a:c*h/2,tip:'Erst die Einheiten angleichen: 1 dm = 10 cm. Dann A = ½ · g · h.',erk:`h_c = ${zahl(h/10)} dm = ${h} cm<br>A = ½ · ${c} · ${h} = <b>${zahl(c*h/2)} cm²</b>`};}
+ if(t===1){const a=ri(3,12),h=ri(1,9);return {kind:'num',q:`Parallelogramm: a = ${a} cm, h_a = ${zahl(h/10)} dm. Flächeninhalt in cm²?`,unit:'cm²',a:a*h,tip:'1 dm = 10 cm. A = g · h.',erk:`h_a = ${h} cm<br>A = ${a} · ${h} = <b>${a*h} cm²</b>`};}
+ if(t===2){const e=ri(2,9)*10,f=ri(2,9);return {kind:'num',q:`Drachenviereck: e = ${e} mm, f = ${f} cm. Flächeninhalt in cm²?`,unit:'cm²',a:e/10*f/2,tip:'10 mm = 1 cm. A = ½ · e · f.',erk:`e = ${e} mm = ${zahl(e/10)} cm<br>A = ½ · ${zahl(e/10)} · ${f} = <b>${zahl(e/10*f/2)} cm²</b>`};}
+ if(t===3){const a=ri(5,12),c=ri(2,a-1),h=ri(2,8);return {kind:'num',q:`Trapez mit a ∥ c: a = ${a} cm, c = ${c} cm, h = ${h} cm. Flächeninhalt in cm²?`,unit:'cm²',a:(a+c)*h/2,tip:'A = ½ · (a + c) · h',erk:`A = ½ · (${a} + ${c}) · ${h} = ½ · ${a+c} · ${h} = <b>${zahl((a+c)*h/2)} cm²</b>`};}
+ const c=ri(3,9),h=ri(2,9)*10;return {kind:'num',q:`Raute: c = ${c} cm, h_c = ${h} mm. Flächeninhalt in cm²?`,unit:'cm²',a:c*h/10,tip:'Eine Raute ist ein besonderes Parallelogramm: A = g · h. 10 mm = 1 cm.',erk:`h_c = ${h} mm = ${zahl(h/10)} cm<br>A = ${c} · ${zahl(h/10)} = <b>${zahl(c*h/10)} cm²</b>`};
+};
+/* ----- S. 62–63: vermischte Übungen Kongruenz ----- */
+const KONG_D=[
+ ['a = 4,5 cm, c = 0,5 dm, β = 52°','SWS','c = 0,5 dm = 5 cm. β liegt zwischen a und c.'],
+ ['a = 3,7 cm, c = 54 mm, γ = 70°','SSWg','c = 54 mm = 5,4 cm ist die größere Seite, γ liegt ihr gegenüber.'],
+ ['a = 4 cm, c = 6 cm, a = b','SSS','Wegen a = b ist auch b = 4 cm. Also sind alle drei Seiten bekannt.'],
+ ['c = 4 cm, α = 70°, a = b','WSW','a = b heißt: gleichschenklig mit Basis c. Die Basiswinkel sind gleich: β = α = 70°. Also: Seite c mit beiden anliegenden Winkeln.'],
+ ['c = 8 cm, γ = 124°, a = b','WSW','Basis c, Spitze γ = 124°. Basiswinkel: α = β = (180° − 124°) : 2 = 28°. Also: Seite c mit beiden anliegenden Winkeln.'],
+ ['c = 4 cm, α = 70°, a = c','WSW','a = c heißt: Basis b. Basiswinkel γ = α = 70°, also β = 40°. Damit kennt man c mit den anliegenden Winkeln α und β.'],
+ ['b = 6 cm, c = 60 mm, α = 50°','SWS','c = 60 mm = 6 cm. α liegt zwischen b und c.'],
+ ['a = 0,6 dm, b = 4 cm, α = 65°','SSWg','a = 0,6 dm = 6 cm ist größer als b. α liegt a gegenüber.'],
+ ['α = 50°, β = 60°, γ = 70°','nicht eindeutig','Nur Winkel: Die Form steht fest, die Größe nicht.']];
+const KONG_E=[
+ ['a = 7,5 cm, b = 4,0 cm, c = 3,5 cm','gar nicht konstruierbar','4,0 + 3,5 = 7,5 ist nicht größer als 7,5. Die Dreiecksungleichung ist verletzt.'],
+ ['α = 45°, β = 50°, γ = 38°','gar nicht konstruierbar','45° + 50° + 38° = 133°, nicht 180°. So ein Dreieck gibt es nicht.'],
+ ['c = 3,5 cm, α = 45°, β = 50°','eindeutig konstruierbar','WSW: Seite c mit den beiden anliegenden Winkeln.'],
+ ['a = 7,5 cm, b = 4,0 cm, γ = 38°','eindeutig konstruierbar','SWS: γ liegt zwischen a und b.'],
+ ['a = 7,5 cm, b = 4,0 cm, α = 45°','eindeutig konstruierbar','SSWg: α liegt der größeren Seite a gegenüber.'],
+ ['a = 7,5 cm, b = 4,0 cm, β = 30°','nicht eindeutig','β liegt der KLEINEREN Seite b gegenüber. Es gibt zwei verschiedene Dreiecke.'],
+ ['α = 45°, β = 50°, γ = 85°','nicht eindeutig','Drei Winkel: unendlich viele verschieden große Dreiecke.'],
+ ['c = 5 cm, α = 100°, β = 90°','gar nicht konstruierbar','100° + 90° = 190°, schon mehr als 180°.'],
+ ['a = 3 cm, b = 4 cm, c = 8 cm','gar nicht konstruierbar','3 + 4 = 7 ist kleiner als 8. Die Seiten treffen sich nicht.']];
+function konstrFall(){const t=ri(0,2);
+ if(t===0){const a=ri(3,9),b=ri(3,9),c=a+b+ri(-2,1);const ok=c<a+b&&c>Math.abs(a-b);return [`a = ${a} cm, b = ${b} cm, c = ${c} cm`,ok?'eindeutig konstruierbar':'gar nicht konstruierbar',ok?`SSS, und jede Seite ist kürzer als die beiden anderen zusammen.`:`${a} + ${b} = ${a+b} ist nicht größer als ${c}. Die Dreiecksungleichung ist verletzt.`];}
+ if(t===1){const x=ri(40,110),y=ri(30,100);const ok=x+y<180;return [`c = ${ri(3,9)} cm, α = ${x}°, β = ${y}°`,ok?'eindeutig konstruierbar':'gar nicht konstruierbar',ok?`WSW: ${x}° + ${y}° = ${x+y}° ist kleiner als 180°.`:`${x}° + ${y}° = ${x+y}° ist nicht kleiner als 180°, für γ bleibt nichts übrig.`];}
+ const x=ri(30,80),y=ri(30,80);return [`α = ${x}°, β = ${y}°, γ = ${180-x-y}°`,'nicht eindeutig','Drei Winkel: Die Form steht fest, die Größe nicht.'];}
+{const KG=GEN.kongruenz;GEN.kongruenz=function(l){const r=Math.random();
+ if(l>1&&r<.25){const [s,ok,why]=fresh(KONG_D);return {kind:'mc',q:'Nach welchem Kongruenzsatz ist das Dreieck eindeutig konstruierbar? (Buch S. 62/4)',calc:s,opts:[ok,...shuffle(['SSS','SWS','WSW','SSWg','nicht eindeutig'].filter(x=>x!==ok)).slice(0,3)],
+  tip:'Erst alle Längen in dieselbe Einheit umrechnen. „a = b“ heißt gleichschenklig: Die Basiswinkel sind gleich groß, dann kennst du oft noch einen Winkel.',erk:`${why}<br>Also: <b>${ok}</b>.`};}
+ if(l>1&&r<.45){const [s,ok,why]=Math.random()<.6?fresh(KONG_E):konstrFall();return {kind:'mc',q:'Kann man aus diesen drei Größen ein Dreieck konstruieren? (Buch S. 63/7)',calc:s,opts:['eindeutig konstruierbar','nicht eindeutig','gar nicht konstruierbar'].sort((a,b)=>(b===ok)-(a===ok)),
+  tip:'Prüfe: Sind die Winkel zusammen unter 180°? Sind zwei Seiten zusammen länger als die dritte? Dann: Passt SSS, SWS, WSW oder SSWg?',erk:`${why}<br>Also: <b>${ok}</b>.`};}
+ return KG(l);};}
+UEB.leonie.unshift(
+ {id:'u-grundw',gen:'grundw',fach:'Mathe',titel:'Grundwissen: Brüche, Vorzeichen, Potenzen',kurz:'Buch S. 6–7: Brüche, (−3)⁴ und −3⁴, 2⁻³, Zehnerpotenzen, Kilo/Milli/Mikro, Potenzgesetze',grp:'probe',check:null},
+ {id:'u-parallel',gen:'parallel',fach:'Mathe',titel:'Grundwissen: Winkel und Vierecke',kurz:'Buch S. 14–15: Stufen-, Wechsel-, Ergänzungswinkel, Innen- und Außenwinkel, Vierecke, Flächen',grp:'probe',check:null});
+{const L=UEB.leonie,ord=['u-terme','u-klammer','u-dreieck','u-kong','u-quadrat','u-grundw','u-parallel'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
+{const k=UEB.leonie.find(t=>t.id==='u-kong');if(k)k.kurz='Welcher Satz passt? Konstruierbar oder nicht? Vermischte Übungen S. 62–63, Kongruenzabbildungen';}
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
