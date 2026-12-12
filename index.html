@@ -2365,7 +2365,7 @@ GRP.probe='Proben: Geschichte-Kurzarbeit (Napoleon) und Englisch-Lücken aus der
 const MI='−';
 const nz=(a,b)=>{let k;do{k=ri(a,b)}while(!k);return k};
 const sg=()=>Math.random()<.5?1:-1;
-function mono(k,v,first){if(!k)return '0';const a=Math.abs(k);const body=v?(a===1?v:a+v):String(a);return first?(k<0?MI:'')+body:body}
+function mono(k,v,first){if(!k)return '0';const a=Math.abs(k);const body=v?(a===1?v:zahl(a)+v):zahl(a);return first?(k<0?MI:'')+body:body}
 function sumStr(ts){ts=ts.filter(t=>t[0]!==0);if(!ts.length)return '0';return ts.map((t,i)=>i?(t[0]<0?MI+' ':'+ ')+mono(t[0],t[1]):mono(t[0],t[1],true)).join(' ')}
 function permsT(a){if(a.length<2)return [a];const r=[];a.forEach((x,i)=>permsT([...a.slice(0,i),...a.slice(i+1)]).forEach(p=>r.push([x,...p])));return r}
 function sumAll(ts){ts=ts.filter(t=>t[0]!==0);const s=[sumStr(ts)];permsT(ts).forEach(p=>{const x=sumStr(p);if(!s.includes(x))s.push(x)});return s}
@@ -3031,6 +3031,97 @@ UEB.leonie.unshift(
  {id:'u-parallel',gen:'parallel',fach:'Mathe',titel:'Grundwissen: Winkel und Vierecke',kurz:'Buch S. 14–15: Stufen-, Wechsel-, Ergänzungswinkel, Innen- und Außenwinkel, Vierecke, Flächen',grp:'probe',check:null});
 {const L=UEB.leonie,ord=['u-terme','u-klammer','u-dreieck','u-kong','u-quadrat','u-grundw','u-parallel'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
 {const k=UEB.leonie.find(t=>t.id==='u-kong');if(k)k.kurz='Welcher Satz passt? Konstruierbar oder nicht? Vermischte Übungen S. 62–63, Kongruenzabbildungen';}
+/* ---------- Leonie Mathe: Stolperfallen aus ihren Arbeitsblättern (12.12.) und Konstruktion/Kongruenzbeweise ---------- */
+TERM_ORD.splice(TERM_ORD.indexOf('x²'),0,'x³','a³');TERM_ORD.splice(TERM_ORD.indexOf(''),0,'cd','c','d','pq','p','q');
+const rd=x=>Math.round(x*1e6)/1e6;
+GEN.stolper=function(l){const r=Math.random();
+ const mc=(q,calc,ok,w,tip,erk,fill)=>({kind:'mc',q,calc,opts:[ok,...wrongs4(ok,w,fill)],tip,erk});
+ const t=l===1?pick(['var','mal','zus']):l===2?pick(['minus','gap','zus','mal','klam']):pick(['komplett','klam','minus','gap','komplett']);
+ if(t==='var'){const v=pick(['d','a','x','m','k']),p=ri(11,69)/10,q=ri(11,79)/10,s=sg();const c=rd(-p+s*q),ok=mono(c,v,true);
+  return mc('Fasse zusammen:',`${MI}${zahl(p)}${v} ${s<0?MI:'+'} ${zahl(q)}${v}`,ok,[zahl(c),mono(c,v+'²',true),mono(rd(-c),v,true)],'Die Variable gehört zum Ergebnis dazu! −3,4d − 6,9d ist nicht −10,3, sondern −10,3d.',`Die Koeffizienten rechnen: −${zahl(p)} ${s<0?'−':'+'} ${zahl(q)} = ${zahl(c)}. Die Variable ${v} bleibt stehen: <b>${ok}</b>. (Auf deinem Blatt fehlte einmal das d.)`,()=>mono(rd(c+nz(-3,3)/10),v,true));}
+ if(t==='mal'){const v=pick(['x','a','y']),k1=pick([6,4,-2,3,-3,8]),k2=pick([-1.5,0.5,2.5,-0.25,1.5,-2]),k3=pick([5,2,-4,3,6]),k=rd(k1*k2*k3);
+  const ok=mono(k,v+'²',true);
+  return mc('Fasse zusammen:',`${fac(k1,v)} · ${fac(k2,v)} · ${fac(k3,'')}`,ok,[mono(k,v,true),mono(-k,v+'²',true),mono(rd(k1+k2+k3),v+'²',true)],`Zwei Faktoren haben ein ${v}: ${v} · ${v} = ${v}². Das Hochzahl-² nicht vergessen!`,
+   `Zahlen: ${fac(k1,'')} · ${fac(k2,'')} · ${fac(k3,'')} = ${zahl(k)}<br>Variablen: ${v} · ${v} = ${v}²<br>Ergebnis: <b>${ok}</b> (Auf deinem Blatt stand bei 6x · (−1,5x) · 5 nur −45x, richtig ist −45x².)`,()=>mono(rd(k+nz(-5,5)),v+'²',true));}
+ if(t==='zus'){let a1,a2;do{a1=ri(2,9);a2=ri(11,89)/10}while(a2>=a1);const b=nz(-9,9),c1=ri(11,79)/10,c2=ri(2,15);
+  const res=[[rd(a1-a2),'a'],[b,'b'],[rd(c1-c2),'']],ok=sumStr(res);
+  return mc('Ordne und fasse zusammen:',`${a1}a ${b<0?MI:'+'} ${Math.abs(b)}b + ${zahl(c1)} ${MI} ${zahl(a2)}a ${MI} ${c2}`,ok,[sumStr([[rd(a1-a2+0.3),'a'],res[1],res[2]]),sumStr([res[0],res[1],[rd(c1+c2),'']]),sumStr([[rd(a1+a2),'a'],res[1],res[2]])],
+   'Erst ordnen: a-Terme, b-Terme, Zahlen. Dann rechnen. Tipp für Kommazahlen: 4 − 2,7 = 1,3 (von 2,7 bis 4 fehlen 1,3).',
+   `a: ${a1} − ${zahl(a2)} = ${zahl(rd(a1-a2))}<br>b: ${mono(b,'b',true)} bleibt<br>Zahlen: ${zahl(c1)} − ${c2} = ${zahl(rd(c1-c2))}<br>Ergebnis: <b>${ok}</b>`);}
+ if(t==='minus'){const p=ri(2,4),q=pick([1.5,2,2.5,3]),rr=ri(2,9),s=pick([0.5,2,3]),tt=ri(2,5);
+  const res=[[-s,'a²'],[rd(p*q+s*tt),'a'],[-p*rr,'']],ok=sumStr(res);
+  return mc('Vereinfache so weit wie möglich:',`${p}(${zahl(q)}a ${MI} ${rr}) ${MI} ${zahl(s)}a(a ${MI} ${tt})`,ok,[sumStr([[-s,'a²'],[rd(p*q),'a'],[rd(-p*rr+s*tt),'']]),sumStr([[-s,'a²'],[rd(p*q-s*tt),'a'],[-p*rr,'']]),sumStr([[s,'a²'],[rd(p*q-s*tt),'a'],[-p*rr,'']])],
+   `Das Minus gehört zum Faktor: −${zahl(s)}a · (−${tt}) = +${zahl(s*tt)}a. Mit einem a! Nicht +${zahl(s*tt)}.`,
+   `${p} · ${zahl(q)}a = ${zahl(p*q)}a, ${p} · (−${rr}) = −${p*rr}<br>(−${zahl(s)}a) · a = −${zahl(s)}a², (−${zahl(s)}a) · (−${tt}) = +${zahl(s*tt)}a<br>Zusammen: <b>${ok}</b><br>(Auf deinem Blatt wurde aus −0,5a · (−2) eine +1 statt +a.)`);}
+ if(t==='gap'){const k=pick([0.5,2,3,4]),m=nz(-6,6),n=ri(2,12);const ok=mono(rd(k*m),'a²',true);
+  return mc('Welcher Term gehört in die Lücke?',`${mono(k,'a³',true)} + ___ ${MI} ${zahl(k*n)}a = ${zahl(k)}a · (a² ${m<0?MI:'+'} ${mono(Math.abs(m),'a')} ${MI} ${n})`,ok,[mono(rd(k*m),'a',true),mono(m,'a²',true),mono(rd(k*m),'a³',true)],
+   `Rechne rückwärts: ${zahl(k)}a mal den mittleren Term in der Klammer. a · a = a².`,`${zahl(k)}a · ${mono(m,'a',true)} = <b>${ok}</b>. (Auf deinem Blatt stand 2a statt 2a².)`,()=>mono(rd(k*m+nz(-3,3)),'a²',true));}
+ if(t==='klam'){const g=ri(2,5),m=ri(2,6);const exp=sumStr([[-g,'cd'],[-g*m,'c'],[g,'d']]);const ok=`${MI}${g}(${sumStr([[1,'cd'],[m,'c'],[-1,'d']])})`;
+  return mc('Klammere −'+g+' aus:',exp,ok,[`${MI}${g}(${sumStr([[1,'cd'],[m,'c'],[-1,'']])})`,`${MI}${g}(${sumStr([[1,'cd'],[m,'c'],[1,'d']])})`,`${g}(${sumStr([[1,'cd'],[m,'c'],[-1,'d']])})`],
+   'Teile JEDEN Summanden durch den Faktor. Die Variable bleibt stehen: 2d : (−2) = −d, nicht −1.',`${MI}${g}cd : (−${g}) = cd<br>${MI}${g*m}c : (−${g}) = ${m}c<br>${g}d : (−${g}) = −d<br>Ergebnis: <b>${ok}</b> (Probe: wieder ausmultiplizieren!)`);}
+ /* komplett */const k=ri(2,6);let p,q,s;do{p=nz(-9,9);q=nz(-9,9);s=nz(-6,6)}while(gcd(gcd(Math.abs(p),Math.abs(q)),Math.abs(s))!==1);
+ const exp=sumStr([[k*p,'x'],[k*q,'x²'],[k*s,'x³']]),ok=`${k}x(${sumStr([[p,''],[q,'x'],[s,'x²']])})`;
+ return mc('Klammere ALLE gemeinsamen Faktoren aus:',exp,ok,[`${k}(${sumStr([[p,'x'],[q,'x²'],[s,'x³']])})`,`${k}x(${sumStr([[p,''],[q,'x²'],[s,'x³']])})`,`${k}x(${sumStr([[p,'x'],[q,'x'],[s,'x²']])})`],
+  'Schau nicht nur auf die Zahlen: Steckt in jedem Summanden auch ein x? Dann muss das x mit vor die Klammer.',
+  `In jedem Summanden steckt ${k} und x. Also ${k}x ausklammern:<br>${exp} = <b>${ok}</b><br>${k}(…) allein ist nicht vollständig, weil in der Klammer noch überall ein x steht. (So war es auf deinem Blatt bei 12x − 24x² + 8x³.)`);
+};
+const KONSTR=[
+ ['SWS: b = 4 cm, c = 5 cm, α = 120°. [AB] = c ist gezeichnet, α ist bei A angetragen. Wie weit stellst du den Zirkel ein und wo stichst du ein?','auf b = 4 cm, Einstich in A',['auf c = 5 cm, Einstich in A','auf b = 4 cm, Einstich in B','auf 5 cm, Einstich in B'],'c ist schon gezeichnet. Jetzt brauchst du die ZWEITE Seite b = [AC]. Sie beginnt in A. (In deiner Beschreibung stand c = 5 cm, das war schon die erste Seite.)'],
+ ['SSS: c = 6 cm, b = 5 cm, a = 4 cm. [AB] ist gezeichnet. Welche Kreise schneidest du?','Kreis um A mit r = 5 cm und Kreis um B mit r = 4 cm',['Kreis um A mit r = 4 cm und Kreis um B mit r = 5 cm','zwei Kreise mit r = 6 cm','nur einen Kreis um B mit r = 5 cm'],'b = [AC] beginnt in A, a = [BC] beginnt in B.'],
+ ['WSW: c = 5 cm, α = 35°, β = 75°. [AB] ist gezeichnet. Wie geht es weiter?','α in A und β in B antragen. Die freien Schenkel schneiden sich in C.',['Zirkel auf 5 cm stellen und um A einen Kreis zeichnen','α und β beide in A antragen','die Seite b zeichnen'],'Die beiden Winkel liegen an der gegebenen Seite an: α in A, β in B.'],
+ ['SSWg: a = 3 cm, b = 4,5 cm, β = 65°. Welche Seite zeichnest du zuerst?','a = [BC], weil sie am Winkel β anliegt',['b = [AC], weil sie die längere ist','immer zuerst c = [AB]','egal welche'],'β liegt bei B. An B liegen die Seiten a und c an. Gegeben ist a, also zuerst a.'],
+ ['SSWg: a = 3 cm, b = 4,5 cm, β = 65°. [BC] und der Winkel β sind gezeichnet. Wo stichst du ein und wie weit stellst du den Zirkel?','in C mit r = b = 4,5 cm',['in B mit r = 4,5 cm','in C mit r = 3 cm','in A mit r = 4,5 cm'],'b = [AC] beginnt in C. Der Kreis um C schneidet den freien Schenkel von β in A.'],
+ ['Was sagt der SSWg-Satz genau? Der gegebene Winkel liegt …','… der größeren der beiden GEGEBENEN Seiten gegenüber.',['… immer der größten Seite des Dreiecks gegenüber.','… der kleineren gegebenen Seite gegenüber.','… zwischen den beiden gegebenen Seiten.'],'Beispiel a = 3 cm, b = 4,5 cm, β = 65°: Die dritte Seite c wird etwa 4,9 cm lang, also ist b gar nicht die größte Seite des Dreiecks. Es zählt nur: b ist größer als a. (In deiner Beschreibung stand „der größten Seite“.)'],
+ ['A und B liegen fest, |AB| ≈ 4,1 cm, α = 30°, a = 3 cm. Warum gibt es zwei Dreiecke?','α liegt der kürzeren Seite a gegenüber. Der Kreis um B schneidet den Schenkel zweimal.',['Weil α kleiner als 90° ist.','Weil man immer zwei Lösungen hat.','Weil a und c gleich lang sind.'],'Liegt der Winkel der KLEINEREN Seite gegenüber, kann der Kreis den Schenkel zweimal treffen.'],
+ ['Wie werden die Eckpunkte eines Dreiecks beschriftet?','gegen den Uhrzeigersinn: A, B, C',['im Uhrzeigersinn: A, B, C','beliebig','von oben nach unten'],'Gegen den Uhrzeigersinn. Seite a liegt A gegenüber, b liegt B gegenüber, c liegt C gegenüber.'],
+ ['Wo liegt die Spitze C eines gleichschenkligen Dreiecks mit der Basis [AB]?','auf der Mittelsenkrechten von [AB]',['auf der Strecke [AB]','auf einem Kreis um A mit r = |AB|','immer genau über A'],'C ist von A und B gleich weit entfernt. Alle solchen Punkte liegen auf der Mittelsenkrechten von [AB].'],
+ ['A liegt links, B rechts. Die Ecken werden gegen den Uhrzeigersinn beschriftet. Wo muss C liegen?','oberhalb der Geraden AB',['unterhalb der Geraden AB','auf der Geraden AB','egal'],'Gegen den Uhrzeigersinn von A nach B nach C: C liegt links von der Richtung A → B, hier also oben. Ein Punkt unterhalb würde den Umlaufsinn umdrehen. Das ist oft die Begründung, warum es ein Dreieck NICHT gibt.'],
+ ['Gleichschenklig-rechtwinkliges Dreieck mit der Hypotenuse [AB]. Wie groß sind die Winkel?','α = β = 45°, γ = 90°',['α = β = 90°, γ = 0°','α = β = 60°, γ = 60°','α = 90°, β = γ = 45°'],'Der rechte Winkel liegt der Hypotenuse gegenüber, also bei C. Die Basiswinkel teilen sich die restlichen 90°.'],
+ ['Maßstab 1 : 100. In der Zeichnung misst du 4,2 cm. Wie lang ist das in Wirklichkeit?','4,2 m',['42 cm','42 m','0,42 m'],'1 cm in der Zeichnung = 100 cm = 1 m in echt.'],
+ ['Maßstab 1 : 1000. 40 m in echt. Wie lang zeichnest du die Strecke?','4 cm',['40 cm','0,4 cm','4 mm'],'40 m = 4000 cm. 4000 : 1000 = 4 cm.']];
+const BEWEIS=[
+ ['M ist Mittelpunkt von [AB] und [DC]. Beweis: (1) AM = MB, (2) DM = MC, (3) ∠DMA = ∠CMB.','Welche Begründung gehört zu (3)?','Scheitelwinkel',['Nebenwinkel','Stufenwinkel','Basiswinkel']],
+ ['M ist Mittelpunkt von [AB] und [DC]. (1) AM = MB, (2) DM = MC, (3) ∠DMA = ∠CMB (Scheitelwinkel).','Nach welchem Satz gilt △AMD ≅ △BMC?','SWS',['WSW','SSS','SSWg']],
+ ['M ist Mittelpunkt von [AB], [MC] steht senkrecht auf [AB]. Zeige: AC = BC.','Welche drei Stücke stimmen überein?','AM = MB, MC gemeinsame Seite, ∠AMC = ∠BMC = 90° (SWS)',['AC = BC, AM = MB, MC (SSS)','∠A = ∠B, MC, ∠C (WSW)','AM = MB und ∠C (SSWg)']],
+ ['g halbiert den Winkel ∠PRQ und steht senkrecht auf [PQ] (Fußpunkt M). Zeige: PR = RQ.','Nach welchem Satz sind △PMR und △QMR kongruent?','WSW: Seite RM mit den Winkeln bei R und bei M',['SWS: PM, RM und der Winkel bei M','SSS: alle drei Seiten','SSWg: PR, RM und der Winkel bei M']],
+ ['Dreieck ABC ist gleichschenklig mit Basis [AB]. D liegt auf [AC], E auf [BC], AD = BE. Zeige: AE = BD.','Warum gilt ∠BAD = ∠ABE?','Basiswinkel im gleichschenkligen Dreieck',['Scheitelwinkel','Wechselwinkel','weil AD = BE']],
+ ['Dreieck ABC ist gleichschenklig mit Basis [AB]. D liegt auf [AC], E auf [BC], AD = BE. Zeige: AE = BD.','Welche Dreiecke vergleichst du?','△ABD und △BAE',['△ADC und △AEB','△ABC und △ABD','△CDE und △ABC']],
+ ['Ein Kongruenzbeweis hat drei Zeilen mit gleichen Stücken.','Was schreibst du hinter jede Zeile?','eine Begründung, z. B. Mittelpunkt, Scheitelwinkel, gemeinsame Seite, Voraussetzung',['das Ergebnis in cm','nichts','den Kongruenzsatz']],
+ ['Zwei Dreiecke liegen aneinander und haben die Strecke [MC] beide.','Wie heißt die Begründung für MC = MC?','gemeinsame Seite',['Scheitelwinkel','Mittelpunkt','Voraussetzung']],
+ ['Du hast gezeigt: △AMD ≅ △BMC.','Wie geht der Beweis zu Ende?','Also sind auch die entsprechenden Seiten gleich lang: AD = BC.',['Also ist M der Mittelpunkt.','Also sind alle Winkel 60°.','Der Beweis ist schon fertig, mehr muss nicht hin.']],
+ ['△AMD ≅ △BMC','Was bedeutet die Reihenfolge der Buchstaben?','A gehört zu B, M zu M, D zu C (entsprechende Ecken)',['Nichts, die Reihenfolge ist egal.','Die Ecken sind alphabetisch sortiert.','A gehört zu C, D zu B.']]];
+GEN.beweis=function(l){const r=Math.random();
+ if(l===1||r<(l===2?.5:.4)){const [q,ok,w,why]=fresh(KONSTR);return {kind:'mc',q,opts:[ok,...w],tip:'Mach dir eine beschriftete Skizze: A, B, C gegen den Uhrzeigersinn, a gegenüber von A, b gegenüber von B, c gegenüber von C.',erk:`${why}<br>Richtig: <b>${esc(ok)}</b>`};}
+ const [s,q,ok,w]=fresh(BEWEIS);return {kind:'mc',q,calc:s,opts:[ok,...w],tip:'Ein Kongruenzbeweis: 3 gleiche Stücke mit Begründung → Kongruenzsatz → daraus folgt die gesuchte Gleichheit.',erk:`Richtig: <b>${esc(ok)}</b>.`};
+};
+UEB.leonie.unshift(
+ {id:'u-stolper',gen:'stolper',fach:'Mathe',titel:'Stolperfallen aus deinen Arbeitsblättern',kurz:'Variable nicht vergessen, x · x = x², Minus vor der Klammer, komplett ausklammern, Lücken füllen',grp:'probe',check:null},
+ {id:'u-beweis',gen:'beweis',fach:'Mathe',titel:'Konstruieren und Kongruenzbeweise',kurz:'Wo stichst du ein? Welcher Satz? Scheitelwinkel, gemeinsame Seite, Umlaufsinn',grp:'probe',check:null});
+{const L=UEB.leonie,ord=['u-stolper','u-terme','u-klammer','u-dreieck','u-kong','u-beweis','u-quadrat','u-grundw','u-parallel'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
+/* ----- Buch S. 8, Nr. 4–7: Terme vereinfachen, Wertetabelle, äquivalente Terme, Potenzen in Termen ----- */
+const B8_7=[
+ ['10 + (−2) · x + 1,4x','−0,6x + 10',['−3,4x + 10','8x + 1,4x','−0,6x − 10'],'(−2) · x = −2x. −2x + 1,4x = −0,6x.'],
+ ['¾x² − 0,3² − 2x² · 4 + ½','−7,25x² + 0,41',['−1,25x² + 0,41','−7,25x² − 0,4','−7,25x² + 0,8'],'0,3² = 0,09 (nicht 0,9!). 2x² · 4 = 8x². 0,75x² − 8x² = −7,25x². −0,09 + 0,5 = 0,41.'],
+ ['169 − (13x)² + x²','−168x² + 169',['170x² − 169','−12x² + 169','169 − 168x'],'(13x)² = 13² · x² = 169x². −169x² + x² = −168x².'],
+ ['4,3 · (−2) · x³ − 3³ + 9x³','0,4x³ − 27',['0,4x³ − 9','17,6x³ − 27','−0,4x³ − 27'],'4,3 · (−2) = −8,6, also −8,6x³ + 9x³ = 0,4x³. 3³ = 27 (nicht 9).'],
+ ['x⁶ : x³ − 4x² · x + 4','−3x³ + 4',['x² − 4x³ + 4','−3x² + 4','−3x³ − 4'],'x⁶ : x³ = x³ (Hochzahlen subtrahieren). 4x² · x = 4x³. x³ − 4x³ = −3x³.'],
+ ['10,2x − 102 − 2 · x · 0,7 + 15','8,8x − 87',['11,6x − 87','8,8x − 117','9,5x − 87'],'2 · x · 0,7 = 1,4x. 10,2x − 1,4x = 8,8x. −102 + 15 = −87.']];
+const B8_4=[['21,9x − 2,9x + 3,1','19x + 3,1',['22,1x','19x − 3,1','18x + 3,1']],['0,45x + 2 + 0,55x','x + 2',['3x','1,1x + 2','0,1x + 2']],['−0,5 − 3,5x + x','−2,5x − 0,5',['−4,5x − 0,5','−3x','2,5x − 0,5']],
+ ['(−7,5 − 2,5) · x + 10x','0',['20x','−20x','10x']],['x + 14x − 4x − x','10x',['12x','8x','11x']],['x + 0,4x + 1,4 − 1,4x','1,4',['2,8x','1,4x','0,4x + 1,4']]];
+const B8_6=[['−3 + (−5x + 7)','4 − 5x',true],['−3 + (−5x + 7)','−9x',false],['4,6x − 5,4x + 10','−0,8x + 10',true],['4,6x − 5,4x + 10','−10x + 10',false],['(−4x)²','16x²',true],['(−4x)²','−4x²',false],['(−4x)²','−16x²',false],['−(2x − 3)','−2x + 3',true],['−(2x − 3)','−2x − 3',false],['(3x)²','9x²',true],['(3x)²','3x²',false],['−3x²','(−3x)²',false]];
+GEN.buch8=function(l){const r=Math.random();
+ if(l===1){if(r<.5){const [s,ok,w]=fresh(B8_4);return {kind:'mc',q:'Vereinfache so weit wie möglich (Buch S. 8/4):',calc:s,opts:[ok,...w],tip:'Nur gleichartige Terme zusammenfassen: alle x zusammen, alle Zahlen zusammen. x heißt 1x. Wenn sich alles weghebt, bleibt 0.',erk:`Richtig: <b>${ok}</b>.`};}
+  const a=ri(105,399)/10,b=ri(11,99)/10,c=ri(11,99)/10,s=sg();const ok=sumStr([[rd(a-b),'x'],[s*c,'']]);
+  return {kind:'mc',q:'Vereinfache:',calc:`${zahl(a)}x ${MI} ${zahl(b)}x ${s<0?MI:'+'} ${zahl(c)}`,opts:[ok,...wrongs4(ok,[sumStr([[rd(a+b),'x'],[s*c,'']]),mono(rd(a-b+s*c),'x',true),sumStr([[rd(a-b),'x'],[-s*c,'']])],()=>sumStr([[rd(a-b+nz(-3,3)/10),'x'],[s*c,'']]))],tip:'x-Terme zusammenfassen, die Zahl ohne x bleibt alleine stehen.',erk:`${zahl(a)} − ${zahl(b)} = ${zahl(rd(a-b))}, also <b>${ok}</b>.`};}
+ if(l===2){if(r<.55){const [t,u,eq]=fresh(B8_6);return {kind:'mc',q:'Sind die beiden Terme äquivalent (für jedes x gleich)? (Buch S. 8/6)',calc:`${t}   und   ${u}`,opts:eq?['Ja','Nein']:['Nein','Ja'],tip:'Vereinfache den ersten Term und vergleiche. Probe: Setze z. B. x = 1 in beide ein. (−4x)² heißt (−4x) · (−4x).',erk:eq?`<b>Ja</b>, beide Terme sind gleich, wenn man vereinfacht.`:`<b>Nein</b>. Setze z. B. x = 1 ein: Die Werte sind verschieden.`};}
+  const T=[['(x − 1)² − 1',x=>(x-1)**2-1],['x² + 6x + 10',x=>x*x+6*x+10],['0,5x² + x − 0,5',x=>0.5*x*x+x-0.5]],k=ri(0,2),xs=[-3,-2,-1,0,1];
+  return {kind:'mc',q:'Welcher Term hat genau diese Werte? (wie Buch S. 8/5)',calc:xs.map(x=>`x = ${zahl(x)}: ${zahl(T[k][1](x))}`).join('   '),opts:[T[k][0],...T.filter((t,i)=>i!==k).map(t=>t[0])],tip:'Setze einen x-Wert ein, z. B. x = 0, und prüfe, welcher Term passt. Dann noch einen zweiten zur Sicherheit.',erk:`Setze x = 0 ein: ${T.map(t=>`${t[0]} → ${zahl(t[1](0))}`).join('; ')}. Passt: <b>${T[k][0]}</b>.`};}
+ if(r<.55){const [s,ok,w,why]=fresh(B8_7);return {kind:'mc',q:'Vereinfache so weit wie möglich (Buch S. 8/7):',calc:s,opts:[ok,...w],tip:'Erst Potenzen und Malrechnungen, dann zusammenfassen. (13x)² = 169x², 0,3² = 0,09, 3³ = 27, x⁶ : x³ = x³.',erk:`${why}<br>Ergebnis: <b>${ok}</b>`};}
+ const k=ri(2,12),m=sg()<0?-1:1,c=ri(1,6);const ok=sumStr([[c-k*k,'x²']]);
+ return {kind:'mc',q:'Vereinfache:',calc:`${c}x² ${MI} (${m<0?MI:''}${k}x)²`,opts:[ok,...wrongs4(ok,[sumStr([[c-k,'x²']]),sumStr([[c+k*k,'x²']]),sumStr([[c-2*k,'x²']])],()=>sumStr([[c-k*k+nz(-5,5),'x²']]))],tip:`(${m<0?'−':''}${k}x)² = ${m<0?'(−'+k+')':k}² · x² = ${k*k}x². Ein Quadrat ist nie negativ.`,erk:`(${m<0?'−':''}${k}x)² = ${k*k}x². ${c}x² − ${k*k}x² = <b>${ok}</b>`};
+};
+UEB.leonie.unshift({id:'u-buch8',gen:'buch8',fach:'Mathe',titel:'Grundwissen: Terme vereinfachen (Buch S. 8)',kurz:'Nr. 4–7: Kommazahlen zusammenfassen, Wertetabelle, äquivalente Terme, (13x)², 0,3², x⁶ : x³',grp:'probe',check:null});
+{const L=UEB.leonie,ord=['u-stolper','u-terme','u-klammer','u-dreieck','u-kong','u-beweis','u-quadrat','u-buch8','u-grundw','u-parallel'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
