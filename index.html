@@ -2898,6 +2898,78 @@ Object.assign(GEN,{
  }
 });
 UEB.marvin.unshift({id:'u-erg10k',gen:'erg10k',fach:'Mathe',titel:'Immer 10 000: Ergänzen',kurz:'9 080 + ? und 3 916 + ? in Schritten: erst zum Hunderter, dann zum Tausender (Arbeitsblatt)',grp:'akt',check:null});
+/* ---------- Marvin HSU: Kinderrechte (Arbeitsblätter 12.12.) ---------- */
+const KR_BILD=[
+ ['🙋‍♀️💬🙋‍♂️','Zwei Kinder halten Sprechblasen hoch.','Recht auf eine eigene Meinung','Kinder dürfen sagen, was sie denken, und Erwachsene sollen ihnen zuhören.'],
+ ['👦⛏️🧱','Kinder schuften auf einem Feld und ziehen einen schweren Wagen.','Recht auf Schutz vor Kinderarbeit','Kinder sollen nicht schwer arbeiten müssen, sondern zur Schule gehen und spielen können.'],
+ ['👦🩺👨‍⚕️','Ein Arzt untersucht einen Jungen.','Recht auf Gesundheit','Kinder haben ein Recht auf ärztliche Hilfe, wenn sie krank sind.'],
+ ['🧒🏚️💥','Ein Junge sitzt in einer zerstörten Stadt.','Recht auf Schutz im Krieg','Kinder müssen im Krieg und auf der Flucht besonders geschützt werden.'],
+ ['👧🎨🧒','Kinder malen zusammen mit bunten Farben.','Recht auf Spiel und Freizeit','Kinder dürfen spielen, sich ausruhen und Freizeit haben.'],
+ ['🏫📚✏️','Kinder melden sich in einem Klassenzimmer.','Recht auf Bildung','Alle Kinder dürfen zur Schule gehen. Der Unterricht soll kostenlos sein.'],
+ ['🚪🔒🤫','An einer Tür hängt ein Schild: „Bitte nicht stören“.','Recht auf Privatsphäre','Kinder dürfen Geheimnisse und einen eigenen Bereich haben. Ihre Briefe und Tagebücher sind privat.'],
+ ['👧✋🚫👊','Ein Mädchen hält schützend die Hände hoch, eine Faust kommt auf sie zu.','Recht auf gewaltfreie Erziehung','Niemand darf Kinder schlagen oder ihnen wehtun, auch die Eltern nicht.'],
+ ['👧♿🏀','Ein Mädchen im Rollstuhl spielt Ball.','Recht auf besondere Fürsorge bei Behinderung','Kinder mit Behinderung bekommen besondere Hilfe, damit sie überall mitmachen können.'],
+ ['👶📛🪪','Ein Baby bekommt einen Namen und einen Ausweis.','Recht auf einen Namen und eine Staatsangehörigkeit','Jedes Kind hat einen Namen und gehört zu einem Land.'],
+ ['🧒🏻🤝🧒🏿','Kinder aus verschiedenen Ländern halten sich an den Händen.','Recht auf Gleichheit','Alle Kinder haben die gleichen Rechte, egal ob Junge oder Mädchen, egal welche Religion oder Herkunft.'],
+ ['🍲🏠🛏️','Ein Teller Essen, ein Haus und ein Bett.','Recht auf genug Essen und eine Wohnung','Kinder brauchen genug zu essen, zu trinken und ein Zuhause.']];
+const KR_FALL=[
+ ['Tims Vater liest heimlich Tims Tagebuch.','Recht auf Privatsphäre'],
+ ['Ein Kind wird geschlagen, weil es eine schlechte Note hat.','Recht auf gewaltfreie Erziehung'],
+ ['Amira darf nicht in die Schule, weil sie ein Mädchen ist.','Recht auf Bildung'],
+ ['Ein 10-jähriger Junge muss jeden Tag in einer Fabrik arbeiten.','Recht auf Schutz vor Kinderarbeit'],
+ ['Bei der Klassensprecherwahl dürfen die Kinder nicht mitreden.','Recht auf eine eigene Meinung'],
+ ['Ein Kind ist krank, aber die Familie kann den Arzt nicht bezahlen.','Recht auf Gesundheit'],
+ ['Lukas soll nach der Schule nur noch lernen und hat nie Zeit zum Spielen.','Recht auf Spiel und Freizeit'],
+ ['Ein Kind darf nicht mitspielen, weil es aus einem anderen Land kommt.','Recht auf Gleichheit'],
+ ['Eine Schule hat keine Rampe, deshalb kann ein Kind im Rollstuhl nicht hinein.','Recht auf besondere Fürsorge bei Behinderung']];
+const KR_FAKT=[
+ ['Ab wie vielen Jahren ist man erwachsen?','mit 18 Jahren',['mit 14 Jahren','mit 16 Jahren','mit 21 Jahren'],'Kinder sind zwischen 0 und 17 Jahre alt. Mit 18 ist man erwachsen.'],
+ ['Wie viele Kinder gibt es ungefähr auf der Welt?','etwa 2,4 Milliarden',['etwa 2,4 Millionen','etwa 24 000','etwa 240 Milliarden'],'Auf der Welt leben ungefähr 2 400 000 000 Kinder, also 2,4 Milliarden.'],
+ ['Welches Jahr war das „Jahr des Kindes“?','1979',['1989','1990','2011'],'1979 war auf der ganzen Welt das Jahr des Kindes. Da begannen die Vereinten Nationen mit den Kinderrechten.'],
+ ['Aus welchem Land kam der Vorschlag, im Jahr des Kindes über Kinderrechte nachzudenken?','aus Polen',['aus Deutschland','aus Amerika','aus Frankreich'],'Politikerinnen und Politiker aus Polen haben es vorgeschlagen, die anderen Länder haben zugestimmt.'],
+ ['In welchem Jahr haben sich die Länder der UN auf die Kinderrechte geeinigt?','1989',['1979','1999','2011'],'1979 fingen sie an, 1989 haben sie sich geeinigt.'],
+ ['Wie lange haben die Vereinten Nationen gebraucht, bis sie sich über die Kinderrechte einig waren?','10 Jahre',['1 Jahr','5 Jahre','20 Jahre'],'Von 1979 bis 1989 sind es 10 Jahre.'],
+ ['Warum hat es so lange gedauert, bis sich die Länder einig waren?','Die Länder hatten unterschiedlich viel Geld, z. B. für Schulen und Lehrer.',['Die Länder sprachen alle die gleiche Sprache.','Die Kinder wollten keine Rechte.','Es gab damals noch keine Schulen.'],'Wenn ein Land beschließt, dass alle Kinder zur Schule gehen dürfen, muss es Schulen bauen und Lehrkräfte bezahlen. Das Geld hatten arme Länder nicht.'],
+ ['An welchem Tag wurde die Kinderrechtskonvention beschlossen?','am 20. November 1989',['am 20. September 1989','am 1. Januar 1979','am 24. Dezember 1990'],'Die Kinderrechtskonvention wurde am 20. November 1989 von den Vereinten Nationen beschlossen.'],
+ ['Wie heißt der Vertrag, in dem die Kinderrechte aufgeschrieben sind?','Kinderrechtskonvention',['Grundschulvertrag','Kindergesetzbuch','Weltkindervertrag'],'Der Vertrag heißt <b>Kinderrechtskonvention</b>.'],
+ ['Was bedeutet das Wort „Konvention“?','eine Art Regel, Übereinkunft oder Gesetz',['ein großes Fest','eine Schule für Kinder','ein Land in Afrika'],'Konvention bedeutet: eine Art Regel oder Übereinkunft, ein Vertrag, an den sich alle halten sollen.'],
+ ['Was sind die Vereinten Nationen?','eine Organisation, in der fast alle Länder der Welt mitmachen',['ein einzelnes Land','eine Fußballmannschaft','eine Schule in Amerika'],'Bei den Vereinten Nationen machen fast alle Länder der Welt mit. Sie setzen sich für Frieden ein und dafür, dass die Armut weniger wird.'],
+ ['Wofür setzen sich die Vereinten Nationen ein?','für Frieden und weniger Armut auf der Welt',['für mehr Autos','für längere Schultage','für mehr Fabriken'],'Die Vereinten Nationen wollen, dass Frieden herrscht und die Armut weniger wird.'],
+ ['Wie heißen die Vereinten Nationen auf Englisch?','United Nations',['United States','Union Nations','World Children'],'Vereinte Nationen = <b>United Nations</b>, abgekürzt UN.'],
+ ['Wofür steht die Abkürzung UN?','United Nations, also Vereinte Nationen',['Unser Netz','Unterricht für Neue','Unicef Nord'],'UN = <b>United Nations</b> = Vereinte Nationen.'],
+ ['Was ist UNICEF?','das Kinderhilfswerk der Vereinten Nationen',['eine Schule','ein Spiel','ein Land'],'UNICEF heißt „Internationales Kinderhilfswerk der Vereinten Nationen“.'],
+ ['Wann ist in Deutschland Weltkindertag?','am 20. September',['am 20. November','am 1. Juni','am 24. Dezember'],'In Deutschland ist der Weltkindertag am <b>20. September</b>. Er erinnert an die Kinderrechte.'],
+ ['Was machen die Vereinten Nationen, wenn in der Kinderrechtskonvention noch etwas Wichtiges fehlt?','Sie schreiben ein Zusatzprotokoll mit weiteren Regeln.',['Sie werfen die Konvention weg.','Sie machen einen Weltkindertag.','Sie fragen nur die Erwachsenen.'],'Fehlt etwas, erstellen die UN ein <b>Zusatzprotokoll</b>, in dem weitere Regeln stehen.'],
+ ['Was steht im dritten Zusatzprotokoll von 2011?','Kinder können sich mit einer Beschwerde direkt an die UN wenden.',['Kinder müssen nicht mehr zur Schule.','Kinder dürfen ab 10 wählen.','Kinder bekommen Taschengeld.'],'Seit Dezember 2011 gibt es das dritte Zusatzprotokoll: Kinder, deren Rechte nicht eingehalten werden, können sich beschweren. Dafür brauchen sie aber Hilfe von Erwachsenen.'],
+ ['Wer prüft, ob die Länder die Kinderrechte einhalten?','der Kinderrechteausschuss der Vereinten Nationen',['der Bürgermeister von Denklingen','die Polizei','die Klassensprecher'],'Alle Länder müssen Berichte schreiben. Der Kinderrechteausschuss der UN liest sie und prüft, ob die Konvention eingehalten wird.'],
+ ['Wie viele Expertinnen und Experten sitzen im Kinderrechteausschuss der UN?','18',['5','50','100'],'Im Ausschuss sitzen 18 gewählte Expertinnen und Experten aus verschiedenen Ländern.'],
+ ['Welche Organisation setzt sich in Deutschland für Kinderrechte ein?','UNICEF',['ADAC','FC Bayern','Deutsche Bahn'],'Zum Beispiel UNICEF, Terre des Hommes, die Monitoring-Stelle beim Deutschen Institut für Menschenrechte und die National Coalition Deutschland.'],
+ ['Wie viele Länder haben der Kinderrechtskonvention zugestimmt?','fast alle Länder der Welt',['nur Deutschland','nur 10 Länder','kein Land'],'Fast alle Länder der Welt haben zugestimmt. Sie müssen sich dann für die Kinderrechte einsetzen.'],
+ ['Warum gibt es Kinderrechte?','Weil Kinder besonderen Schutz brauchen.',['Weil Erwachsene keine Rechte haben.','Weil Kinder keine Schule mögen.','Weil es lustig ist.'],'Alle Menschen haben Rechte. Kinder brauchen aber besonderen Schutz, deshalb gibt es extra Kinderrechte.'],
+ ['Wie leben manche Kinder in armen Ländern? Was stimmt?','Sie müssen arbeiten und können nicht zur Schule gehen.',['Sie haben alle ein eigenes Handy.','Sie gehen jeden Tag auf den Spielplatz.','Sie müssen nie arbeiten.'],'Wenn Familien wenig Geld haben, müssen Kinder manchmal in Fabriken oder auf Feldern arbeiten. Dann können sie nicht zur Schule gehen oder spielen.']];
+const KR_ZAHL=[
+ ['In welchem Jahr war das „Jahr des Kindes“?',1979,'1979 war das Jahr des Kindes.'],
+ ['In welchem Jahr wurde die Kinderrechtskonvention beschlossen?',1989,'Am 20. November 1989.'],
+ ['Ab wie vielen Jahren ist man erwachsen?',18,'Mit 18 Jahren ist man erwachsen.'],
+ ['Wie viele Jahre haben die Länder gebraucht, um sich zu einigen (von 1979 bis 1989)?',10,'1989 − 1979 = 10 Jahre.'],
+ ['Seit welchem Jahr gibt es das dritte Zusatzprotokoll?',2011,'Seit Dezember 2011.'],
+ ['Wie viele Jahre ist die Kinderrechtskonvention 2026 alt? (beschlossen 1989)',37,'2026 − 1989 = 37 Jahre.']];
+const KR_RECHTE=KR_BILD.map(x=>x[2]);
+const krBild=e=>`<div style="font-size:64px;line-height:1.2;letter-spacing:6px">${e}</div>`;
+Object.assign(GEN,{
+ krecht(l){const r=Math.random();
+  const bildTask=()=>{const b=fresh(KR_BILD);return {kind:'mc',q:'Welches Kinderrecht passt zum Bild?',img:krBild(b[0]),calc:b[1],ilog:b[2],opts:[b[2],...shuffle(KR_RECHTE.filter(x=>x!==b[2])).slice(0,3)],
+   tip:'Schau genau: Was passiert auf dem Bild? Was braucht das Kind hier?',erk:`<b>${b[2]}</b>: ${b[3]}`};};
+  const fallTask=()=>{const f=fresh(KR_FALL),b=KR_BILD.find(x=>x[2]===f[1]);return {kind:'mc',q:'Welches Kinderrecht wird hier verletzt?',calc:f[0],opts:[f[1],...shuffle(KR_RECHTE.filter(x=>x!==f[1])).slice(0,3)],
+   tip:'Überlege: Was darf das Kind hier nicht, was es eigentlich dürfte?',erk:`<b>${f[1]}</b>: ${b?b[3]:''}`};};
+  const faktTask=()=>{const [q,ok,w,e]=fresh(KR_FAKT);return {kind:'mc',q,opts:[ok,...w],tip:'Denk an deine Arbeitsblätter zu den Kinderrechten.',erk:e}};
+  const zahlTask=()=>{const [q,a,e]=fresh(KR_ZAHL);return {kind:'num',q,a,tip:'Merke: 1979 Jahr des Kindes, 1989 Kinderrechtskonvention, 2011 drittes Zusatzprotokoll.',erk:`<b>${a}</b>. ${e}`}};
+  if(l===1)return r<.65?bildTask():faktTask();
+  if(l===2)return r<.3?bildTask():r<.55?fallTask():faktTask();
+  return r<.3?fallTask():r<.55?zahlTask():faktTask();
+ }
+});
+UEB.marvin.unshift({id:'u-krecht',gen:'krecht',fach:'HSU',titel:'Kinderrechte',kurz:'Bild → Recht, UN und UNICEF, 1979 / 1989, Kinderrechtskonvention, Weltkindertag (Arbeitsblätter)',grp:'akt',check:null});
 /* ---------- Leonie Mathe: Grundwissen Buch S. 6–7, 14–15 und vermischte Übungen S. 62–63 ---------- */
 const SUPD={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
 function decStr(D,e){/* Ziffern D (String, eine Stelle vor dem Komma gedacht) mal 10^(e-(D.length-1)) */let k=e-(D.length-1);let s;
