@@ -3194,6 +3194,36 @@ GEN.buch8=function(l){const r=Math.random();
 };
 UEB.leonie.unshift({id:'u-buch8',gen:'buch8',fach:'Mathe',titel:'Grundwissen: Terme vereinfachen (Buch S. 8)',kurz:'Nr. 4–7: Kommazahlen zusammenfassen, Wertetabelle, äquivalente Terme, (13x)², 0,3², x⁶ : x³',grp:'probe',check:null});
 {const L=UEB.leonie,ord=['u-stolper','u-terme','u-klammer','u-dreieck','u-kong','u-beweis','u-quadrat','u-buch8','u-grundw','u-parallel'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
+/* ---------- Wochenauswertung 13.12.: Last-Minute für die Mathe-SA (jeder Summand mal, Minus-Potenzen) ---------- */
+const jM=n=>(n<0?'−':'')+Math.abs(n);
+const jT=(c,v)=>(c===1&&v?'':c===-1&&v?'−':jM(c))+v;
+const jS=(ts)=>ts.map(([c,v],i)=>i===0?jT(c,v):(c<0?' − ':' + ')+jT(Math.abs(c),v)).join('');
+Object.assign(GEN,{
+ jedes(l){const r=Math.random();const TIP='Der Faktor vor der Klammer wird mit JEDEM Summanden in der Klammer malgenommen, auch mit der Zahl ohne x!';
+  if(l===1){const k=ri(2,9),a=ri(2,9),b=ri(2,9)*(Math.random()<.6?-1:1);
+   if(r<.5)return {kind:'num',q:`Multipliziere aus: ${k}(${jS([[a,'x'],[b,'']])}) = ${k*a}x ? … Welche Zahl kommt als zweiter Summand heraus (mit Vorzeichen)?`,a:k*b,
+    tip:`Rechne ${k} · ${b<0?'('+jM(b)+')':b}.`,erk:`${k} · ${b<0?'('+jM(b)+')':b} = <b>${jM(k*b)}</b>, also ${jS([[k*a,'x'],[k*b,'']])}`};
+   const ok=jS([[k*a,'x'],[k*b,'']]);
+   return {kind:'mc',q:`Multipliziere aus: ${k}(${jS([[a,'x'],[b,'']])})`,opts:[ok,jS([[k*a,'x'],[b,'']]),jS([[a,'x'],[k*b,'']]),jS([[k*a,'x'],[-k*b,'']])],tip:TIP,
+    erk:`${k} · ${a}x = ${k*a}x und ${k} · ${b<0?'('+jM(b)+')':b} = ${jM(k*b)}<br>Ergebnis: <b>${ok}</b>`};}
+  if(l===2){
+   if(r<.5){const k=ri(2,9),a=ri(2,9),b=ri(2,9)*(Math.random()<.6?-1:1),ok=jS([[k*a,'x²'],[k*b,'x']]);
+    return {kind:'mc',q:`Multipliziere aus: ${k}x(${jS([[a,'x'],[b,'']])})`,opts:[ok,jS([[k*a,'x²'],[b,'']]),jS([[k*a,'x'],[k*b,'x']]),jS([[k*a,'x²'],[k*b,'']])],tip:TIP+' x · x = x², x · Zahl = Zahl·x.',
+     erk:`${k}x · ${a}x = ${k*a}x² und ${k}x · ${b<0?'('+jM(b)+')':b} = ${jM(k*b)}x<br>Ergebnis: <b>${ok}</b>`};}
+   let g=pick([2,3,4,5,6,7,8,9,10]),a,b;do{a=ri(1,9);b=ri(1,9)}while(a===b||[2,3,5,7].some(p=>a%p===0&&b%p===0));const s=Math.random()<.5?-1:1;
+   const ok=`${g}(${jS([[a,'x'],[s*b,'']])})`;
+   return {kind:'mc',q:`Klammere den größten gemeinsamen Faktor aus: ${jS([[g*a,'x'],[s*g*b,'']])}`,opts:[ok,`${g}(${jS([[a*g,'x'],[s*b,'']])})`,`${g}(${jS([[a,'x'],[s*b*g,'']])})`,`${g}x(${jS([[a,''],[s*b,'']])})`],
+    tip:'Teile JEDEN Summanden durch den Faktor. Probe: wieder ausmultiplizieren.',erk:`${g*a}x : ${g} = ${jT(a,'x')} und ${jM(s*g*b)} : ${g} = ${jM(s*b)}<br>Ergebnis: <b>${ok}</b> (Probe: ${g} · ${jT(a,'x')} = ${g*a}x ✓)`};}
+  if(r<.45){const n=ri(2,9),e=pick([2,2,3,3,4]),br=Math.random()<.5;const val=br?Math.pow(-n,e):-Math.pow(n,e);
+   return {kind:'num',q:`Berechne: ${br?'(−'+n+')':'−'+n}${['','','²','³','⁴'][e]}`,a:val,
+    tip:br?`Die Klammer gehört dazu: (−${n}) wird ${e}-mal mit sich selbst malgenommen. Gerade Hochzahl → plus, ungerade → minus.`:`Ohne Klammer gilt die Hochzahl nur für die ${n}. Erst ${n}${['','','²','³','⁴'][e]} = ${Math.pow(n,e)}, dann das Minus davor.`,
+    erk:br?`${Array(e).fill('(−'+n+')').join(' · ')} = <b>${jM(val)}</b>`:`−(${Array(e).fill(n).join(' · ')}) = <b>${jM(val)}</b>`};}
+  const k=ri(2,6),a=ri(2,9),b=ri(2,9),ok=jS([[-k*a,'x'],[k*b,'']]);
+  return {kind:'mc',q:`Multipliziere aus: −${k}(${jS([[a,'x'],[-b,'']])})`,opts:[ok,jS([[-k*a,'x'],[-k*b,'']]),jS([[-k*a,'x'],[-b,'']]),jS([[k*a,'x'],[-k*b,'']])],
+   tip:TIP+' Minus mal Minus = Plus.',erk:`−${k} · ${a}x = −${k*a}x und −${k} · (−${b}) = +${k*b}<br>Ergebnis: <b>${ok}</b>`};
+ }
+});
+UEB.leonie.unshift({id:'u-jedes',gen:'jedes',fach:'Mathe',titel:'Letzter Check: jeder Summand mal!',kurz:'5(2x − 8) = 10x − 40, ausklammern, −4² und (−4)²',grp:'probe',check:null});
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
