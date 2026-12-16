@@ -2898,6 +2898,107 @@ Object.assign(GEN,{
  }
 });
 UEB.marvin.unshift({id:'u-erg10k',gen:'erg10k',fach:'Mathe',titel:'Immer 10 000: Ergänzen',kurz:'9 080 + ? und 3 916 + ? in Schritten: erst zum Hunderter, dann zum Tausender (Arbeitsblatt)',grp:'akt',check:null});
+/* ---------- Marvin Mathe: Stellenwerte mit Null-Stellen und Runden (Heft S. 18, 19, 26, Fotos 16.12.) ---------- */
+/* Fehler im Heft: 8 T + 5 Z + 9 E = 8509 (statt 8059), 4 H + 9 Z + 2 E = 4092 (statt 492), NH von 5340 = 5300 und 5300,
+   104 180 auf Tausender = 104 600 (statt 104 000), 844 617 auf Hunderter unleserlich (richtig 844 600). */
+const STW=[['ZT',10000,'Zehntausender'],['T',1000,'Tausender'],['H',100,'Hunderter'],['Z',10,'Zehner'],['E',1,'Einer']];
+function stwParts(n){return STW.map(([k,v])=>[k,Math.floor(n/v)%10]).filter(([k,d],i,a)=>d||a.slice(0,i).some(x=>x[1]))}
+function stwTerm(n,order){const p=stwParts(n).filter(x=>x[1]);return (order?shuffle(p):p).map(([k,d])=>`${d} ${k}`).join(' + ')}
+function stwTafel(n){const p=stwParts(n);return p.map(([k,d])=>`${k}: <b>${d}</b>`).join(' | ')}
+function stwErk(n){return `In der Stellentafel: ${stwTafel(n)}<br>Also <b>${zahl(n)}</b>.`+(stwParts(n).some(x=>x[1]===0)?' Fehlt eine Stelle, schreibst du dort eine <b>0</b>.':'')}
+/* Zahl mit mindestens einer Null in der Mitte */
+function stwNull(max){let n;do{n=max>9999?ri(10001,99999):ri(1001,9999)}while(!String(n).slice(1).includes('0')||n%10===0&&Math.random()<.5);return n}
+function stwFalsch(n){const s=String(n),w=new Set();
+ const nz=s.replace(/0/g,'');if(+nz!==n)w.add(+nz);                         /* Nullen weglassen: 8059 → 859 */
+ for(let i=1;i<s.length-1;i++)if(s[i]==='0'){const t=s.slice(0,i)+s[i+1]+'0'+s.slice(i+2);if(+t!==n)w.add(+t)} /* Null verrutscht: 8059 → 8509 */
+ if(n<1000)w.add(+(s[0]+'0'+s.slice(1)));                                  /* 492 → 4092 */
+ w.add(n+(n<1000?900:9*Math.pow(10,s.length-2)));w.add(n*10);
+ return [...w].filter(x=>x!==n&&x>0).slice(0,3)}
+const RNAME={100:'Hunderter',1000:'Tausender',10000:'Zehntausender',100000:'Hunderttausender'};
+const RTIP='Schau dir die Stelle <b>dahinter</b> an: bei 0, 1, 2, 3, 4 abrunden, bei 5, 6, 7, 8, 9 aufrunden. Alles hinter der Rundungsstelle wird 0.';
+function rund(n,s){return Math.round(n/s)*s}
+function rundErk(n,s){const d=Math.floor(n%s/(s/10)),r=rund(n,s),up=d>=5;
+ return `Auf ${RNAME[s]} runden: Die Stelle dahinter ist die <b>${d}</b>, also <b>${up?'aufrunden':'abrunden'}</b>.<br>`+
+  `${zahl(n)} ≈ <b>${zahl(r)}</b>`+(up?` (die ${RNAME[s]}stelle wird um 1 größer)`:` (die ${RNAME[s]}stelle bleibt gleich)`)+'. Hinten stehen nur noch Nullen.'+
+  (r%(s*10)===0&&up?' Achtung: Hier gibt es einen Übertrag auf die nächste Stelle!':'')}
+function rundNum(n,s,q){return {kind:'num',q:q||`Runde auf ${RNAME[s]}.`,calc:`${zahl(n)} ≈ ___`,a:rund(n,s),tip:RTIP,erk:rundErk(n,s)}}
+function rundWrong(n,s){const r=rund(n,s),lo=n-n%s,w=new Set([r===lo?lo+s:lo,rund(n,s/10),n-n%(s/10),r+s*10]);
+ /* typischer Heftfehler: nur die Ziffer hinter der Rundungsstelle verändert statt Nullen */
+ w.delete(r);return [...w].filter(x=>x>0).slice(0,3)}
+/* Zahl mit Null an der Rundungsstelle oder dahinter (wie 104 180 oder 5 340) */
+function rundFalle(s){const big=s>=10000||Math.random()<.7;let n;
+ do{n=big?ri(100,999)*1000+ri(0,999):ri(1000,9999);const t=Math.floor(n/s)%10;if(Math.random()<.6&&t!==0)n-=t*s}while(n%s===0||n<s);return n}
+Object.assign(GEN,{
+ stellen(l){const r=Math.random();
+  if(l===1){
+   if(r<.35){const n=stwNull(9999);return {kind:'num',q:'Wie heißt die Zahl? Achtung, eine Stelle fehlt!',calc:`${stwTerm(n)} = ___`,a:n,
+    tip:'Schreib die Stellentafel T | H | Z | E auf. Trag jede Zahl in ihre Spalte ein. Leere Spalte = 0.',erk:stwErk(n)};}
+   if(r<.65){const n=ri(1001,9999);const p=STW.slice(1);
+    return {kind:'multi',q:`Zerlege ${zahl(n)} in Tausender, Hunderter, Zehner und Einer.`,mid:zahl(n),
+     fields:p.map(([k,v,nm])=>({lab:nm,a:Math.floor(n/v)%10})),sol:stwTafel(n).replace(/<\/?b>/g,''),
+     tip:'Von links: die erste Ziffer sind die Tausender, dann Hunderter, Zehner, Einer. Eine 0 heißt: keine.',erk:stwErk(n)};}
+   if(r<.85){const n=ri(1,9)*1000+pick([0,ri(1,9)])*100+ri(0,9)*10+ri(1,9);
+    return {kind:'num',q:'Rechne die Zahl zusammen.',calc:`${zahl(Math.floor(n/1000)*1000)} + ${Math.floor(n/100)%10*100} + ${Math.floor(n/10)%10*10} + ${n%10} = ___`,a:n,
+     tip:'Jede Zahl gehört in ihre Spalte: Tausender, Hunderter, Zehner, Einer.',erk:stwErk(n)};}
+   const h=ri(11,99);return {kind:'num',q:'Bündle und tausche: 10 Hunderter sind 1 Tausender.',calc:`${h} H = ___`,a:h*100,
+    tip:`${h} Hunderter sind ${Math.floor(h/10)} Tausender und ${h%10} Hunderter.`,erk:`${h} H = ${Math.floor(h/10)} T + ${h%10} H = <b>${zahl(h*100)}</b>`};}
+  if(l===2){
+   if(r<.35){const n=stwNull(9999);return {kind:'num',q:'Wie heißt die Zahl? Die Reihenfolge ist durcheinander!',calc:`${stwTerm(n,true)} = ___`,a:n,
+    tip:'Sortiere zuerst: T, dann H, dann Z, dann E. Fehlt eine Stelle, schreib eine 0.',erk:stwErk(n)};}
+   if(r<.7){let n;do{n=Math.random()<.3?ri(101,999):stwNull(9999)}while(!String(n).includes('0')&&n>999);
+    return {kind:'mc',q:'Welche Zahl ist richtig?',calc:`${stwTerm(n)} = ?`,opts:[zahl(n),...stwFalsch(n).map(zahl)],
+     tip:'Stellentafel T | H | Z | E: Jede Zahl muss in ihre Spalte. Fehlt eine Stelle, steht dort 0. Gibt es keine Tausender, ist die Zahl nur dreistellig.',erk:stwErk(n)};}
+   if(r<.85){const n=pick([ri(101,999),ri(1,9)*1000+ri(1,9)*10+ri(1,9)]),w=stwFalsch(n)[0];
+    return {kind:'mc',q:`Fehler-Detektiv: Ein Kind schreibt ${stwTerm(n)} = ${zahl(w)}. Stimmt das?`,opts:[`Nein, richtig ist ${zahl(n)}.`,'Ja, das stimmt.',...stwFalsch(n).slice(1,3).map(x=>`Nein, richtig ist ${zahl(x)}.`)].slice(0,4),
+     tip:'Schreib die Zahl in die Stellentafel. Prüfe jede Spalte einzeln.',erk:`${zahl(w)} ist falsch. `+stwErk(n)};}
+   const t=ri(1,9),h=ri(10,19),e=ri(1,9),n=t*1000+h*100+e;
+   return {kind:'num',q:'Bündle zuerst! 10 Hunderter sind 1 Tausender.',calc:`${t} T + ${h} H + ${e} E = ___`,a:n,
+    tip:`${h} H = 1 T + ${h-10} H. Dann hast du ${t+1} Tausender.`,erk:`${h} H = 1 T + ${h-10} H, also ${t+1} T + ${h-10} H + 0 Z + ${e} E = <b>${zahl(n)}</b>`};}
+  /* Stufe 3: bis 100 000 und gemischt */
+  if(r<.4){const n=stwNull(99999);return {kind:'num',q:'Wie heißt die Zahl?',calc:`${stwTerm(n,Math.random()<.5)} = ___`,a:n,
+   tip:'Stellentafel ZT | T | H | Z | E. Leere Spalte = 0.',erk:stwErk(n)};}
+  if(r<.7){const n=stwNull(99999);return {kind:'mc',q:'Welche Zahl ist richtig?',calc:`${stwTerm(n)} = ?`,opts:[zahl(n),...stwFalsch(n).map(zahl)],
+   tip:'Stellentafel ZT | T | H | Z | E. Fehlt eine Stelle, steht dort 0.',erk:stwErk(n)};}
+  const h=ri(11,99),z=ri(11,49),n=h*100+z*10;
+  return {kind:'num',q:'Bündle und tausche, dann zusammenzählen.',calc:`${h} H + ${z} Z = ___`,a:n,
+   tip:`${h} H = ${zahl(h*100)} und ${z} Z = ${z*10}.`,erk:`${h} H = ${zahl(h*100)}, ${z} Z = ${z*10}, zusammen <b>${zahl(n)}</b>.`};
+ },
+ runden(l){const r=Math.random();
+  if(l===1){
+   if(r<.4){const s=pick([100,1000]);let n;do{n=ri(1001,9999)}while(n%s===0);return rundNum(n,s);}
+   if(r<.7){const s=pick([100,1000,10000]);let n;do{n=ri(10001,99999)}while(n%s===0);return rundNum(n,s);}
+   const s=pick([100,1000]),n=ri(1001,9999),d=Math.floor(n%s/(s/10));if(n%s===0)return GEN.runden(1);
+   return {kind:'mc',q:`${zahl(n)} soll auf ${RNAME[s]} gerundet werden. Welche Ziffer entscheidet?`,opts:[`die ${s===100?'Zehner':'Hunderter'}ziffer`,`die ${RNAME[s]}ziffer`,'die Einerziffer','die erste Ziffer'].filter((x,i,a)=>a.indexOf(x)===i),
+    tip:'Du schaust immer auf die Stelle direkt hinter der Rundungsstelle.',erk:`Rundungsstelle: ${RNAME[s]}. Dahinter steht die ${s===100?'Zehner':'Hunderter'}ziffer <b>${d}</b>. ${rundErk(n,s)}`};}
+  if(l===2){
+   if(r<.35){const s=pick([100,1000,1000,10000]),n=rundFalle(s);return rundNum(n,s,`Runde auf ${RNAME[s]}. Pass auf die Nullen auf!`);}
+   if(r<.6){const s=pick([100,1000]),n=rundFalle(s),w=rundWrong(n,s);
+    return {kind:'mc',q:`Runde ${zahl(n)} auf ${RNAME[s]}.`,opts:[zahl(rund(n,s)),...w.map(zahl)],tip:RTIP,erk:rundErk(n,s)};}
+   if(r<.8){const s=pick([100,1000]),n=rundFalle(s),ok=rund(n,s),w=rundWrong(n,s).find(x=>x%s!==0);if(w===undefined)return rundNum(n,s);
+    return {kind:'mc',q:`Fehler-Detektiv: Ein Kind rundet ${zahl(n)} auf ${RNAME[s]} und schreibt ${zahl(w)}. Stimmt das?`,
+     opts:[`Nein, richtig ist ${zahl(ok)}.`,'Ja, das stimmt.',`Nein, richtig ist ${zahl(ok===n-n%s?ok+s:n-n%s)}.`],
+     tip:'Nach dem Runden stehen hinter der Rundungsstelle nur noch Nullen. Prüfe außerdem: auf- oder abrunden?',erk:rundErk(n,s)};}
+   const n=ri(1001,99999);if(n%10===0)return GEN.runden(2);
+   const lo=n-n%100;return {kind:'multi',q:`Nachbarhunderter von ${zahl(n)}, und auf welchen wird gerundet?`,mid:zahl(n),
+    fields:[{lab:'kleiner',a:lo},{lab:'größer',a:lo+100},{lab:'gerundet',a:rund(n,100)}],sol:`${zahl(lo)} und ${zahl(lo+100)}, gerundet ${zahl(rund(n,100))}`,
+    tip:'Die beiden Nachbarhunderter sind nie gleich: der größere ist genau 100 mehr. Beim Runden nimmst du den näheren.',
+    erk:`${zahl(n)} liegt zwischen <b>${zahl(lo)}</b> und <b>${zahl(lo+100)}</b>. `+rundErk(n,100)};}
+  /* Stufe 3: dieselbe Zahl auf H, T, ZT (Tabelle Heft S. 26/4), Übergänge, rückwärts */
+  if(r<.4){let n;do{n=Math.random()<.5?ri(10001,99999):ri(100001,999999)}while(n%100===0);if(Math.random()<.5)n=rundFalle(1000);if(n%100===0)n+=7;
+   return {kind:'multi',layout:'rows',q:'Runde dieselbe Zahl auf Hunderter, Tausender und Zehntausender.',calc:zahl(n),
+    fields:[100,1000,10000].map(s=>({pre:`auf ${RNAME[s]}:`,a:rund(n,s)})),sol:[100,1000,10000].map(s=>zahl(rund(n,s))).join(' | '),
+    tip:RTIP+' Fang jedes Mal wieder bei der Originalzahl an, nicht beim letzten Ergebnis!',erk:[100,1000,10000].map(s=>rundErk(n,s)).join('<br>')};}
+  if(r<.6){const s=pick([100,1000,10000]),m=ri(1,s===10000?9:99)*s*10,n=m-ri(1,4)*(s/10)-ri(0,s/10-1);if(n<=0||n%s===0)return GEN.runden(3);
+   return rundNum(n,s,`Runde auf ${RNAME[s]}. Achtung, Übertrag!`);}
+  if(r<.8){const s=pick([100,1000]),t=ri(11,99)*s,ok=t-s/10*ri(1,5)+ri(0,s/10-1),w1=t-s/2-ri(1,s/10),w2=t+s/2+ri(1,s/10);
+   return {kind:'mc',q:`Welche Zahl ergibt auf ${RNAME[s]} gerundet ${zahl(t)}?`,opts:[zahl(ok),zahl(w1),zahl(w2),zahl(t+s)],
+    tip:`Gerundet auf ${zahl(t)} wird jede Zahl von ${zahl(t-s/2)} bis ${zahl(t+s/2-1)}.`,erk:`${zahl(ok)} ≈ <b>${zahl(t)}</b>. Passend sind alle Zahlen von ${zahl(t-s/2)} bis ${zahl(t+s/2-1)}.`};}
+  const s=pick([1000,10000]),n=rundFalle(s);return rundNum(n,s,`Runde auf ${RNAME[s]}. Pass auf die Nullen auf!`);
+ }
+});
+UEB.marvin.unshift(
+ {id:'u-runden',gen:'runden',fach:'Mathe',titel:'Runden auf H, T, ZT',kurz:'Stelle dahinter anschauen, Nullen-Fallen wie 104 180, Tabelle wie im Heft (S. 26)',grp:'akt',check:null},
+ {id:'u-stellen',gen:'stellen',fach:'Mathe',titel:'Stellenwerte: Wo kommt die 0 hin?',kurz:'8 T + 5 Z + 9 E = 8 059, 4 H + 9 Z + 2 E = 492, Bündeln (Heft S. 18)',grp:'akt',check:null});
 /* ---------- Marvin HSU: Kinderrechte (Arbeitsblätter 12.12.) ---------- */
 const KR_BILD=[
  ['🙋‍♀️💬🙋‍♂️','Zwei Kinder halten Sprechblasen hoch.','Recht auf eine eigene Meinung','Kinder dürfen sagen, was sie denken, und Erwachsene sollen ihnen zuhören.'],
