@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .meter>i{display:block;height:100%;background:var(--accent)}
 .section{display:flex;flex-direction:column;gap:10px}
 .fach{font-family:var(--f-display);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mixbtn{border-color:var(--accent);margin:4px 0 6px}
 .topic{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;width:100%}
 .topic:hover{border-color:var(--accent)}
 .topic .t{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -358,10 +359,12 @@ function kidView(app){
     return `<button class="topic" data-t="${t.id}"><span class="t"><b>${t.titel}</b><span class="muted">${t.kurz}</span></span>${right}</button>`}).join('')}</div>`).join('');
   app.innerHTML=`<div class="top"><h1>Hallo ${K.name}!</h1><button class="btn ghost small" id="back">Zurück</button></div>
     ${wallet}
+    <button class="topic mixbtn" id="mix"><span class="t"><b>🎲 Mix-Runde</b><span class="muted">10 Aufgaben aus verschiedenen Fächern und Themen. Was dir noch schwerfällt, kommt öfter dran.</span></span><span class="pill open">Mix</span></button>
     <p class="muted">Eine Runde hat ${SESSION} Aufgaben. Wenn du dreimal hintereinander richtig liegst, geht es eine Stufe höher.</p>
     ${ueb}
     <details class="check"><summary>Lernstand-Check (${done} von ${K.topics.length} Themen gemacht)</summary>${check}</details>`;
   $('#back').onclick=()=>go({view:'home'});
+  $('#mix').onclick=startMix;
   app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>startUeben(b.dataset.u));
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>startQuiz(b.dataset.t));
 }
@@ -814,12 +817,39 @@ const sterne=kid=>((DB.sterne||{})[kid])||0;
 function badgeOf(n){let b=null;BADGES.forEach(x=>{if(n>=x[0])b=x});return b}
 function nextBadge(n){return BADGES.find(x=>n<x[0])}
 
+/* Abwechslung: gesehene Aufgaben pro Thema merken (auch über Runden hinweg) und Aufgabenarten in einer Runde mischen */
+function qHash(str){let h=5381;for(let i=0;i<str.length;i++)h=(h*33^str.charCodeAt(i))>>>0;return h.toString(36)}
+function qStem(task){return String(task.q||'').replace(/<[^>]*>/g,'').replace(/„[^“]*“/g,'„“').replace(/[−-]?\d[\d.,  ]*/g,'#').slice(0,60)}
+function seenList(kid,tid){DB.seen=DB.seen||{};DB.seen[kid]=DB.seen[kid]||{};return DB.seen[kid][tid]=DB.seen[kid][tid]||[]}
+function pickVaried(gen,lvl,kid,tid){
+ const hist=seenList(kid,tid),stems=S.stems=S.stems||{};let best=null,bs=1e9;
+ for(let i=0;i<24;i++){const task=gen(lvl),h=qHash(task.q+'|'+(task.calc||'')),st=tid+':'+qStem(task);
+  const idx=hist.lastIndexOf(h);let sc=idx<0?0:10+10*idx/hist.length;
+  sc+=(stems[st]||0)*4;if(S.prevStem===st)sc+=6;if(S.prevQ===task.q+(task.calc||''))sc+=100;
+  if(sc<bs){bs=sc;best={task,h,st}}if(sc===0)break}
+ hist.push(best.h);if(hist.length>40)hist.splice(0,hist.length-40);
+ stems[best.st]=(stems[best.st]||0)+1;S.prevStem=best.st;return best.task;
+}
+function mixPool(kid){return UEB[kid].filter(t=>GEN[t.gen]&&t.grp!=='later')}
+function mixWeight(kid,t){const u=peekU(kid,t.id);if(!u||!u.total)return t.grp==='neu'?0.4:0.8;
+ return 1+3*(1-u.right/u.total)+(u.lvl<3?0.7:0)}
+function pickMixTopic(){const pool=mixPool(S.kid),recent=S.mixRecent=S.mixRecent||[];
+ let c=pool.filter(t=>!recent.includes(t.id));if(c.length<3)c=pool;
+ const lastF=S.mixFach,fs=[...new Set(c.map(t=>t.fach))].filter(f=>f!==lastF||c.every(t=>t.fach===lastF)),fw=S.fachN=S.fachN||{};
+ const minN=Math.min(...fs.map(f=>fw[f]||0)),fa=pick(fs.filter(f=>(fw[f]||0)===minN));fw[fa]=(fw[fa]||0)+1;c=c.filter(t=>t.fach===fa);
+ const w=c.map(t=>mixWeight(S.kid,t)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum,i=0;while(i<c.length-1&&(r-=w[i])>0)i++;
+ const t=c[i];recent.push(t.id);while(recent.length>6)recent.shift();S.mixFach=t.fach;return t.id}
 function newTask(){
+ if(S.mix)S.tid=pickMixTopic();
  const t=UEB[S.kid].find(x=>x.id===S.tid),st=ust(S.kid,S.tid);
- let task,i=0;do{task=GEN[t.gen](st.lvl);i++}while(i<8&&S.prevQ===task.q+(task.calc||''));
+ const task=pickVaried(GEN[t.gen],st.lvl,S.kid,S.tid);
  S.prevQ=task.q+(task.calc||'');
  if(task.kind==='mc'||task.kind==='tiles')task.order=shuffle((task.opts||task.tiles).map((o,i)=>i));
  S.task=task;S.checked=false;S.tipShown=false;S.msg=null;
+}
+function startMix(){
+ S={view:'ueben',kid:S.kid,mix:true,tid:null,n:0,right:0,stars:0,startStars:sterne(S.kid),lvlStart:'',errs:[]};
+ newTask();render();window.scrollTo(0,0);
 }
 function startUeben(tid){
  S={view:'ueben',kid:S.kid,tid,n:0,right:0,stars:0,startStars:sterne(S.kid),lvlStart:ust(S.kid,tid).lvl,errs:[]};
@@ -837,7 +867,7 @@ function uebenView(app){
  else if(f.kind==='multi')body=f.layout==='rows'?`<div class="mrows">${f.fields.map((x,i)=>`<div class="mrow"><span class="mpre">${esc(x.pre)}</span><div class="field"><input id="in${i}" inputmode="numeric" autocomplete="off" aria-label="${esc(x.pre)}"></div>${x.post?`<span class="mpost">${esc(x.post)}</span>`:''}</div>`).join('')}</div>`
   :`<div class="inputs">${f.fields.map((x,i)=>`${i===1&&f.mid?`<span class="mid">${esc(f.mid)}</span>`:''}<div class="field"><label for="in${i}">${esc(x.lab)}</label><input id="in${i}" inputmode="numeric" autocomplete="off" class="short" style="width:150px"></div>`).join('')}</div>`;
  else body=`<div class="inputs"><div class="field"><label for="in0">Ergebnis</label><input id="in0" inputmode="numeric" autocomplete="off"></div><div class="field"><label for="in1">Rest</label><input id="in1" inputmode="numeric" autocomplete="off"></div></div>`;
- app.innerHTML=`<div class="top"><div><span class="fach">${t.fach} · ${t.titel}</span><p class="muted">Aufgabe ${S.n+1} von ${SESSION}</p></div>
+ app.innerHTML=`<div class="top"><div><span class="fach">${S.mix?'Mix-Runde · ':''}${t.fach} · ${t.titel}</span><p class="muted">Aufgabe ${S.n+1} von ${SESSION}</p></div>
    <div class="actions"><span class="lvl" aria-label="Stufe ${st.lvl} von 3">Stufe ${st.lvl}<span class="lvlbar">${[1,2,3].map(i=>`<i class="${i<=st.lvl?'on':''}"></i>`).join('')}</span></span><span class="starcount">★ ${S.stars}</span><button class="btn ghost small" id="pause">Pause</button></div></div>
    <div class="quiz pop">
     ${f.passage?`<div class="passage">${f.passage}</div>`:''}
@@ -885,7 +915,7 @@ function uebenView(app){
   else{st.down++;st.up=0;
    if(st.down>=2&&st.lvl>1){st.lvl--;st.down=0;lvMsg=`<p>Wir gehen kurz auf Stufe ${st.lvl} zurück und üben dort weiter.</p>`}
    DB.fehler=DB.fehler||{};const L=DB.fehler[S.kid]=DB.fehler[S.kid]||[];
-   L.unshift({tid:S.tid,lvl:old,q:f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':''),given,date:Date.now()});S.errs.push('Stufe '+old+': '+f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':'')+' | Antwort: '+given);L.length=Math.min(L.length,40);
+   L.unshift({tid:S.tid,lvl:old,q:f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':''),given,date:Date.now()});S.errs.push((S.mix?t.titel+' · ':'')+'Stufe '+old+': '+f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':'')+' | Antwort: '+given);L.length=Math.min(L.length,40);
   }
   save(DB);
   if(f.kind==='mc')app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===sel)b.classList.add('wrong')});
@@ -903,20 +933,20 @@ function uebenView(app){
 }
 
 function sendRound(n){if(S.sentN===n)return;S.sentN=n;const t=UEB[S.kid].find(x=>x.id===S.tid);
- queueEvent({kid:KIDS[S.kid].name,art:n<SESSION?'Üben (abgebrochen)':'Üben',fach:t.fach,topic:t.titel,lvlStart:S.lvlStart,lvlEnd:ust(S.kid,S.tid).lvl,right:S.right,total:n,errors:S.errs||[]})}
+ queueEvent({kid:KIDS[S.kid].name,art:n<SESSION?'Üben (abgebrochen)':'Üben',fach:S.mix?'Mix':t.fach,topic:S.mix?'Mix-Runde':t.titel,lvlStart:S.mix?'':S.lvlStart,lvlEnd:S.mix?'':ust(S.kid,S.tid).lvl,right:S.right,total:n,errors:S.errs||[]})}
 function uebenDone(app){
  const t=UEB[S.kid].find(x=>x.id===S.tid),st=ust(S.kid,S.tid),now=sterne(S.kid);
  const bOld=badgeOf(S.startStars),bNew=badgeOf(now);
  const badge=bNew&&bNew!==bOld?`<div class="badge pop"><span>🏅</span><div><b>Neues Abzeichen: ${bNew[1]}</b><p class="muted">Du hast schon ${now} Sterne gesammelt.</p></div></div>`:'';
  const nb=nextBadge(now);
- app.innerHTML=`<div class="quiz done pop"><span class="fach">${t.fach} · ${t.titel}</span>
+ app.innerHTML=`<div class="quiz done pop"><span class="fach">${S.mix?'Mix-Runde aus verschiedenen Themen':t.fach+' · '+t.titel}</span>
   <div class="bigstars" style="letter-spacing:0">★ ${S.stars}</div>
   <h2>${S.right>=8?'Super gemacht!':S.right>=5?'Gut gemacht!':'Gut, dass du drangeblieben bist!'}</h2>
-  <p class="num">${S.right} von ${SESSION} richtig · jetzt Stufe ${st.lvl} von 3</p>
+  <p class="num">${S.right} von ${SESSION} richtig${S.mix?'':` · jetzt Stufe ${st.lvl} von 3`}</p>
   ${badge}
   ${nb?`<p class="muted">Noch ${nb[0]-now} Sterne bis zum Abzeichen „${nb[1]}“.</p>`:''}
   <div class="actions" style="justify-content:center"><button class="btn" id="again">Noch eine Runde</button><button class="btn ghost" id="more">Anderes Thema</button></div></div>`;
- $('#again').onclick=()=>{go({view:'kid',kid:S.kid});startUeben(t.id)};
+ $('#again').onclick=()=>{const m=S.mix;go({view:'kid',kid:S.kid});m?startMix():startUeben(t.id)};
  $('#more').onclick=()=>go({view:'kid',kid:S.kid});
 }
 
@@ -3325,6 +3355,29 @@ Object.assign(GEN,{
  }
 });
 UEB.leonie.unshift({id:'u-jedes',gen:'jedes',fach:'Mathe',titel:'Letzter Check: jeder Summand mal!',kurz:'5(2x − 8) = 10x − 40, ausklammern, −4² und (−4)²',grp:'probe',check:null});
+
+/* ---------- 17.12.: Mathe-Schulaufgabe vorbei, Prozent Stufe 1 abwechslungsreicher ---------- */
+for(const id of ['u-jedes','u-stolper','u-terme','u-klammer','u-dreieck','u-kong','u-beweis','u-quadrat','u-buch8','u-grundw','u-parallel']){const t=UEB.leonie.find(x=>x.id===id);if(t&&t.grp==='probe')t.grp='fit';}
+GRP.probe='Geschichte: Napoleon';
+{const L=UEB.leonie,ord=['u-prozent'];const pr=ord.map(id=>L.find(x=>x.id===id)).filter(Boolean);UEB.leonie=[...pr,...L.filter(x=>!ord.includes(x.id))];}
+{const old=GEN.prozent;
+ const BR=[[50,'1/2'],[25,'1/4'],[75,'3/4'],[20,'1/5'],[10,'1/10'],[40,'2/5'],[5,'1/20'],[1,'1/100']];
+ GEN.prozent=function(l){if(l!==1)return old(l);const r=Math.random();
+  if(r<.3)return old(1);
+  if(r<.45){const [p,b]=pick(BR),w=[b,...wrongs4(b,shuffle(BR.filter(x=>x[0]!==p)).map(x=>x[1]))];
+   return {kind:'mc',q:`Welcher Bruch ist dasselbe wie ${p} %?`,opts:w,big:true,tip:'Prozent heißt „von Hundert“: '+p+' % = '+p+'/100. Dann kürzen.',erk:`${p} % = ${p}/100 = <b>${b}</b>.`}}
+  if(r<.6){const G=pick([20,25,40,50,200,300,400,500]),p=pick([10,20,25,50,5]),W=G*p/100;if(W%1)return GEN.prozent(1);
+   return {kind:'num',q:`Wie viel Prozent sind ${zahl(W)} von ${zahl(G)}?`,unit:'%',a:p,tip:'Teil : Ganzes, dann mal 100.',
+    erk:`${zahl(W)} : ${zahl(G)} = ${zahl(W/G)}, und ${zahl(W/G)} · 100 = <b>${p} %</b>.`}}
+  if(r<.75){const G=pick([40,60,80,120,150,200,250,300]),p=pick([10,20,25,50]),W=G*p/100;
+   return {kind:'num',q:`Eine Hose kostet ${zahl(G)} €. Im Schlussverkauf gibt es ${p} % Rabatt. Was kostet sie jetzt?`,unit:'€',a:G-W,
+    tip:'Rechne zuerst den Rabatt in Euro aus und ziehe ihn dann ab.',erk:`Rabatt: ${p} % von ${zahl(G)} € = ${eur(W)} €.<br>Neuer Preis: ${zahl(G)} − ${eur(W)} = <b>${eur(G-W)} €</b>.`}}
+  if(r<.88){const n=pick([20,25,50]),k=ri(1,n-1),p=k*100/n;
+   return {kind:'num',q:`In einer Umfrage antworten ${k} von ${n} Jugendlichen mit „Ja“. Wie viel Prozent sind das?`,unit:'%',a:p,
+    tip:`Erweitere den Bruch ${k}/${n} so, dass unten 100 steht.`,erk:`${k}/${n} = ${k*100/n}/100 = <b>${zahl(p)} %</b> (erweitert mit ${100/n}).`}}
+  const p=pick([10,20,25,50]),W=pick([3,4,5,6,8,9,12,15]),G=W*100/p;
+  return {kind:'num',q:`${p} % sind ${W} kg. Wie viel sind 100 %?`,unit:'kg',a:G,tip:`Wie oft passt ${p} % in 100 %?`,
+   erk:`100 % sind ${100/p}-mal so viel wie ${p} %: ${W} · ${100/p} = <b>${zahl(G)} kg</b>.`}};}
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
