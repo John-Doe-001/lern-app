@@ -3378,6 +3378,36 @@ GRP.probe='Geschichte: Napoleon';
   const p=pick([10,20,25,50]),W=pick([3,4,5,6,8,9,12,15]),G=W*100/p;
   return {kind:'num',q:`${p} % sind ${W} kg. Wie viel sind 100 %?`,unit:'kg',a:G,tip:`Wie oft passt ${p} % in 100 %?`,
    erk:`100 % sind ${100/p}-mal so viel wie ${p} %: ${W} · ${100/p} = <b>${zahl(G)} kg</b>.`}};}
+/* ---------- Wochenauswertung 20.12.: Minus und Hochzahl (Leonie) ---------- */
+const HZ=['','','²','³','⁴'];
+const mpPow=(n,e,br)=>br?Math.pow(-n,e):-Math.pow(n,e);
+const mpTxt=(n,e,br)=>(br?'(−'+n+')':'−'+n)+HZ[e];
+const mpErk=(n,e,br)=>br?`Die Klammer gehört zur Hochzahl: ${Array(e).fill('(−'+n+')').join(' · ')} = <b>${jM(mpPow(n,e,br))}</b>`:`Ohne Klammer gehört die Hochzahl nur zur ${n}: −(${Array(e).fill(n).join(' · ')}) = <b>${jM(mpPow(n,e,br))}</b>`;
+const MP_TIP='Merksatz: Ohne Klammer gehört die Hochzahl NUR zur Zahl, das Minus bleibt einfach davor (−5² = −25). Mit Klammer wird die negative Zahl malgenommen: (−5)² = (−5)·(−5) = +25.';
+Object.assign(GEN,{
+ minpot(l){const r=Math.random(),n=ri(2,9),br=Math.random()<.5;
+  if(l===1){
+   if(r<.3){const e=2;return {kind:'mc',q:`Was bedeutet ${mpTxt(n,e,br)}?`,opts:br?[`(−${n}) · (−${n})`,`−(${n} · ${n})`,`−${n} · 2`]:[`−(${n} · ${n})`,`(−${n}) · (−${n})`,`−${n} · 2`],tip:MP_TIP,erk:mpErk(n,e,br)};}
+   if(r<.55){const e=pick([2,3]),v=mpPow(n,e,br);return {kind:'mc',q:`Ist das Ergebnis von ${mpTxt(n,e,br)} positiv oder negativ?`,opts:[v>0?'positiv':'negativ',v>0?'negativ':'positiv'],
+    tip:'Ohne Klammer: immer negativ. Mit Klammer: gerade Hochzahl → positiv, ungerade → negativ.',erk:mpErk(n,e,br)};}
+   if(r<.8){const a=ri(2,9),b=ri(2,9),s=pick([[1,1],[1,-1],[-1,-1],[-1,1]]);const x=s[0]*a,y=s[1]*b;
+    return {kind:'num',q:`Berechne: ${x<0?'(−'+a+')':a} · ${y<0?'(−'+b+')':b}`,a:x*y,tip:'Plus mal Plus = Plus, Minus mal Minus = Plus, Minus mal Plus = Minus.',erk:`${x<0?'(−'+a+')':a} · ${y<0?'(−'+b+')':b} = <b>${jM(x*y)}</b>`};}
+   return {kind:'num',q:`Berechne: ${mpTxt(n,2,br)}`,a:mpPow(n,2,br),tip:MP_TIP,erk:mpErk(n,2,br)};}
+  if(l===2){const e=pick([2,2,3,3,4]),m=e===4?ri(2,4):e===3?ri(2,6):n;
+   if(r<.6)return {kind:'num',q:`Berechne: ${mpTxt(m,e,br)}`,a:mpPow(m,e,br),tip:MP_TIP,erk:mpErk(m,e,br)};
+   if(r<.8){const v1=mpPow(n,2,false),v2=mpPow(n,2,true);return {kind:'num',q:`Berechne: −${n}² + (−${n})²`,a:v1+v2,tip:'Rechne beide Teile einzeln aus. Einer ist negativ, einer positiv.',erk:`−${n}² = ${jM(v1)} und (−${n})² = ${v2}, zusammen <b>0</b>`};}
+   const k=ri(2,9),b=ri(2,9);return {kind:'num',q:`Berechne: −${k} · (−${b})`,a:k*b,tip:'Minus mal Minus = Plus.',erk:`−${k} · (−${b}) = <b>+${k*b}</b>`};}
+  if(r<.4){const k=ri(2,6),a=ri(2,9),b=ri(2,9),ok=jS([[-k*a,'x'],[k*b,'']]);
+   return {kind:'mc',q:`Multipliziere aus (Minus mal Minus beachten!): −${k}(${jS([[a,'x'],[-b,'']])})`,opts:[ok,jS([[-k*a,'x'],[-k*b,'']]),jS([[-k*a,'x'],[-b,'']]),jS([[k*a,'x'],[k*b,'']])],
+    tip:`−${k} · (−${b}) ist Minus mal Minus, also PLUS.`,erk:`−${k} · ${a}x = −${k*a}x und −${k} · (−${b}) = +${k*b}<br>Ergebnis: <b>${ok}</b>`};}
+  if(r<.7){const k=ri(2,6),b=ri(2,9);return {kind:'num',q:`Was ergibt −${k} · (−${b}) beim Ausmultiplizieren von −${k}(x − ${b})? (mit Vorzeichen)`,a:k*b,tip:'Minus mal Minus = Plus.',erk:`−${k} · (−${b}) = <b>+${k*b}</b>, also −${k}x + ${k*b}`};}
+  const e=pick([2,3,4]),m=e===4?ri(2,3):e===3?ri(2,5):ri(2,12);const t=pick(['x','a']);
+  const v=mpPow(m,e,true),fm=c=>`${jM(c)}${t}${HZ[e]}`,cand=[...new Set([v,-v,m*e,-m*e,-m,v+m])].filter(c=>c!==v).slice(0,3);
+  return {kind:'mc',q:`Vereinfache: (−${m}${t})${HZ[e]}`,opts:[fm(v),...cand.map(fm)],
+   tip:'Die Klammer gehört ganz zur Hochzahl: Minus, Zahl und Variable werden alle hoch genommen.',erk:`(−${m}${t})${HZ[e]} = (−${m})${HZ[e]} · ${t}${HZ[e]} = <b>${jM(mpPow(m,e,true))}${t}${HZ[e]}</b>`};
+ }
+});
+UEB.leonie.unshift({id:'u-minpot',gen:'minpot',fach:'Mathe',titel:'Minus und Hochzahl: −5² oder (−5)²?',kurz:'Wem gehört die Hochzahl? Minus mal Minus, −3(2x − 9)',grp:'akt',check:null});
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
