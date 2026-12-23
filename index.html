@@ -347,7 +347,7 @@ function kidView(app){
   const wallet=`<div class="wallet"><span class="big">★ ${n} Sterne</span>${b?`<span>Dein Abzeichen: <b>${b[1]}</b></span>`:''}
     ${nb?`<div class="meter" aria-hidden="true"><i style="width:${Math.round(100*(n-prevB)/(nb[0]-prevB))}%;background:var(--star)"></i></div><span class="muted">Noch ${nb[0]-n} Sterne bis „${nb[1]}“</span>`:'<span class="muted">Du hast alle Abzeichen!</span>'}</div>`;
   const grp={};UEB[S.kid].forEach(t=>(grp[t.grp]=grp[t.grp]||[]).push(t));
-  const ueb=['probe','akt','emp','sa','fit','neu','later'].filter(g=>grp[g]).map(g=>`<div class="section"><span class="fach">${GRP[g]}</span>${grp[g].map(t=>{
+  const ueb=['ferien','probe','akt','emp','sa','fit','neu','later'].filter(g=>grp[g]).map(g=>`<div class="section"><span class="fach">${GRP[g]}</span>${grp[g].map(t=>{
     const u=peekU(S.kid,t.id);
     const right=u&&u.total?`<span class="lvl">Stufe ${u.lvl}<span class="lvlbar">${[1,2,3].map(i=>`<i class="${i<=u.lvl?'on':''}"></i>`).join('')}</span></span>`:'<span class="pill open">Neu</span>';
     return `<button class="topic" data-u="${t.id}"><span class="t"><b>${t.titel}</b><span class="muted">${t.kurz}</span><span class="tag">${t.fach}</span></span>${right}</button>`}).join('')}</div>`).join('');
@@ -3408,6 +3408,56 @@ Object.assign(GEN,{
  }
 });
 UEB.leonie.unshift({id:'u-minpot',gen:'minpot',fach:'Mathe',titel:'Minus und Hochzahl: −5² oder (−5)²?',kurz:'Wem gehört die Hochzahl? Minus mal Minus, −3(2x − 9)',grp:'akt',check:null});
+/* ---------- Ferien 2026/27: an den Schwachstellen weiterüben (Christian 23.12.) ---------- */
+/* Leonie: Prozent mit leichtem Einstieg, Schritt für Schritt */
+const PZ_BR=[[50,'die Hälfte','1/2',2],[25,'ein Viertel','1/4',4],[10,'ein Zehntel','1/10',10],[20,'ein Fünftel','1/5',5],[1,'ein Hundertstel','1/100',100],[75,'drei Viertel','3/4',null]];
+Object.assign(GEN,{
+ prozstart(l){const r=Math.random();
+  if(l===1){
+   if(r<.3){const [p,w,f]=pick(PZ_BR);return {kind:'mc',q:`Was bedeutet ${p} %?`,opts:[w,...shuffle(PZ_BR.filter(x=>x[0]!==p).map(x=>x[1])).slice(0,3)],
+    tip:'Prozent heißt „von Hundert“. 50 % sind 50 von 100, also die Hälfte.',erk:`${p} % = ${p}/100 = ${f}, also <b>${w}</b>.`};}
+   const [p,w,f,d]=pick(PZ_BR.filter(x=>x[3]&&x[0]!==1)),G=d*ri(2,20)*(Math.random()<.5?1:10);
+   return {kind:'num',q:`${p} % sind ${w}. Wie viel sind ${p} % von ${zahl(G)} €?`,unit:'€',a:G/d,
+    tip:`${w} heißt: durch ${d} teilen. Rechne ${zahl(G)} : ${d}.`,erk:`${zahl(G)} € : ${d} = <b>${zahl(G/d)} €</b>`};}
+  if(l===2){const G=ri(2,40)*10,step=pick(['20','5','30','15','1']);
+   const z=G/10;
+   if(step==='1'){const H=ri(2,9)*100,p=ri(2,9);return {kind:'num',q:`1 % von ${zahl(H)} € sind ${zahl(H/100)} €. Wie viel sind dann ${p} %?`,unit:'€',a:H/100*p,
+    tip:`Nimm 1 % mal ${p}.`,erk:`${zahl(H/100)} € · ${p} = <b>${zahl(H/100*p)} €</b>`};}
+   const p=+step,res=G*p/100;
+   const how={20:`10 % = ${zahl(z)} €, 20 % sind doppelt so viel`,5:`10 % = ${zahl(z)} €, 5 % sind die Hälfte davon`,30:`10 % = ${zahl(z)} €, 30 % sind dreimal so viel`,15:`10 % = ${zahl(z)} €, 5 % = ${eur(z/2)} €, zusammen 15 %`}[p];
+   if(r<.4)return {kind:'num',q:`Schritt 1: Wie viel sind 10 % von ${zahl(G)} €?`,unit:'€',a:z,tip:'10 % = ein Zehntel: durch 10 teilen, also eine 0 weg bzw. Komma eine Stelle nach links.',erk:`${zahl(G)} : 10 = <b>${zahl(z)} €</b>`};
+   return {kind:'num',q:`10 % von ${zahl(G)} € sind ${zahl(z)} €. Wie viel sind ${p} %?`,unit:'€',a:res,tip:how,erk:`${how}: <b>${eur(res)} €</b>`};}
+  if(r<.5)return GEN.prozent(1);
+  const G=ri(2,20)*20,p=pick([10,20,25,50]),W=G*p/100;
+  return {kind:'mc',q:`Ein Spiel kostet ${zahl(G)} €. Im Angebot gibt es ${p} % Rabatt. Was kostet es jetzt?`,opts:[`${eur(G-W)} €`,`${eur(W)} €`,`${eur(G-p)} €`,`${eur(G+W)} €`].filter((x,i,a)=>a.indexOf(x)===i),
+   tip:'Erst den Rabatt in Euro ausrechnen, dann vom Preis abziehen.',erk:`${p} % von ${zahl(G)} € = ${eur(W)} €. ${zahl(G)} − ${eur(W)} = <b>${eur(G-W)} €</b>`};
+ }
+});
+/* Marvin: Runden Schritt für Schritt (498 422 auf Hunderter → 498 400) */
+const STN={100:'Hunderter',1000:'Tausender',10000:'Zehntausender'};
+const digitAt=(n,s)=>Math.floor(n/s)%10;
+Object.assign(GEN,{
+ rundschritt(l){const r=Math.random();let n;do{n=ri(10001,999999)}while(n%100===0);const s=pick([100,100,1000,1000,10000]);
+  if(l===1){
+   if(r<.5)return {kind:'num',q:`Welche Ziffer steht an der ${STN[s]}stelle?`,calc:zahl(n),a:digitAt(n,s),
+    tip:`Von rechts gezählt: Einer, Zehner, Hunderter, Tausender, Zehntausender. Die ${STN[s]} sind die ${{100:'3.',1000:'4.',10000:'5.'}[s]} Ziffer von rechts.`,
+    erk:`In ${zahl(n)} steht an der ${STN[s]}stelle die <b>${digitAt(n,s)}</b>.`};
+   return {kind:'num',q:`Du rundest auf ${STN[s]}. Welche Ziffer schaust du an? (die Ziffer direkt dahinter)`,calc:zahl(n),a:digitAt(n,s/10),
+    tip:`Die Ziffer rechts neben der ${STN[s]}stelle entscheidet.`,erk:`Rundungsstelle ${STN[s]}: ${digitAt(n,s)}. Dahinter steht die <b>${digitAt(n,s/10)}</b>.`};}
+  if(l===2){const d=digitAt(n,s/10);
+   if(r<.45)return {kind:'mc',q:`${zahl(n)} auf ${STN[s]} runden: Dahinter steht eine ${d}. Auf- oder abrunden?`,opts:[d>=5?'aufrunden':'abrunden',d>=5?'abrunden':'aufrunden'],
+    tip:'0, 1, 2, 3, 4: abrunden. 5, 6, 7, 8, 9: aufrunden.',erk:`${d} ist ${d>=5?'5 oder mehr, also <b>aufrunden</b>':'kleiner als 5, also <b>abrunden</b>'}. ${rundErk(n,s)}`};
+   const ok=rund(n,s),w=[...new Set([rund(n,s*10),ok+(digitAt(n,s/10)>=5?-s:s),n-n%(s/10)])].filter(x=>x!==ok).slice(0,3);
+   return {kind:'mc',q:`Runde ${zahl(n)} auf ${STN[s]}.`,opts:[zahl(ok),...w.map(zahl)],tip:`Nur die Stellen HINTER den ${STN[s]}n werden 0. Die ${STN[s]}stelle selbst bleibt (oder wird um 1 größer).`,erk:rundErk(n,s)};}
+  return r<.5?rundNum(n,s,`Runde auf ${STN[s]}. Erst die ${STN[s]}stelle suchen, dann die Ziffer dahinter anschauen!`):GEN.runden(3);
+ }
+});
+UEB.marvin.unshift({id:'u-rundschritt',gen:'rundschritt',fach:'Mathe',titel:'Runden Schritt für Schritt',kurz:'Wo ist die Hunderterstelle? Welche Ziffer entscheidet? Auf- oder abrunden?',grp:'ferien',check:null});
+UEB.leonie.unshift({id:'u-prozstart',gen:'prozstart',fach:'Mathe',titel:'Prozent ganz leicht',kurz:'50 % = Hälfte, 10 % = ein Zehntel, dann 20 %, 5 %, 15 % Schritt für Schritt',grp:'ferien',check:null});
+{const F={marvin:['u-rundschritt','u-runden','u-erg10k','u-eng4','u-hallo'],leonie:['u-prozstart','u-minpot','u-jedes','u-grundw','u-klammer','u-quadrat','u-kong']};
+ for(const k of Object.keys(F)){const L=UEB[k];for(const t of L)if(t.grp==='probe')t.grp='fit';
+  const pr=F[k].map(id=>L.find(x=>x.id===id)).filter(Boolean);pr.forEach(t=>t.grp='ferien');UEB[k]=[...pr,...L.filter(x=>!F[k].includes(x.id))];}}
+GRP.ferien='Ferien: an deinen Schwachstellen üben';
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
