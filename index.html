@@ -146,6 +146,47 @@ details.check[open]{display:flex;flex-direction:column;gap:14px}
 .mid{font-family:var(--f-display);font-size:2rem;align-self:center;padding-top:22px;font-variant-numeric:tabular-nums}
 .hgrid{display:inline-table;border-collapse:collapse;font-family:var(--f-display);font-size:1.7rem;background:var(--paper);border:2px solid var(--line);font-variant-numeric:tabular-nums}
 .hgrid td{padding:4px 10px;text-align:right}.hgrid tr.top1 td{border-bottom:2px solid var(--ink)}
+/* Zweiter Versuch, Zahlenfeld und Übungen zum Anfassen */
+.fb.hint{background:var(--warn-bg)} .fb.hint h3{color:var(--warn)}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:400px}
+.keys button{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--paper);font-family:var(--f-display);font-weight:600;font-size:1.4rem;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.keys button:active{background:var(--accent);color:var(--card)} .keys .w{grid-column:span 4}
+.ix{display:flex;flex-direction:column;gap:18px}.ix button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ixsub{font-size:1.1rem;color:var(--muted)}
+.ixrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.ixrow.mid2{justify-content:center}
+.strip{position:relative;padding:40px 0 32px;margin-inline:24px}
+.cells{display:grid;grid-template-columns:repeat(10,1fr);height:84px;border:3px solid var(--accent);border-radius:12px;overflow:hidden;background:var(--paper)}
+.cells div{border-right:2px solid var(--line);display:grid;place-items:center;font-family:var(--f-display);font-weight:600;font-size:clamp(.7rem,2vw,1rem);white-space:nowrap;min-width:0}
+.cells div:last-child{border:0}.cells .on{background:color-mix(in srgb,var(--accent) 38%,var(--card))}
+.grip{position:absolute;top:28px;width:48px;height:108px;margin-left:-24px;cursor:grab;touch-action:none!important;border:0;background:none;padding:0}
+.grip::before{content:"";position:absolute;left:20px;top:0;width:8px;height:108px;background:var(--accent);border-radius:9px}
+.grip::after{content:"";position:absolute;left:3px;top:33px;width:42px;height:42px;box-sizing:border-box;border-radius:50%;background:var(--accent);border:4px solid var(--card)}
+.grip:disabled::after{display:none}
+.striplab{position:absolute;top:0;transform:translateX(-50%);font-family:var(--f-display);font-weight:600;font-size:1.2rem;line-height:1.1;color:var(--accent);white-space:nowrap}
+.ends{display:flex;justify-content:space-between;position:absolute;left:0;right:0;bottom:0;font-weight:700}
+.pow{display:flex;justify-content:center;align-items:flex-start;font-family:var(--f-display);font-weight:600;font-size:clamp(3.4rem,12vw,5.4rem);line-height:1;gap:8px}
+.pow button{padding:4px 18px 8px;border-radius:18px;border:4px dashed var(--line);background:none;min-width:76px;line-height:1}
+.pow button.on{background:var(--warn-bg);border:4px solid var(--star)} .pow sup{font-size:.5em;line-height:1}
+.powopen{font-family:var(--f-display);font-weight:600;font-size:clamp(1.3rem,4.6vw,2.1rem);text-align:center}.powopen mark{background:var(--warn-bg);color:inherit;border-radius:8px;padding:0 8px}
+.arcs{width:100%;max-width:520px;margin:auto;display:block}
+.slot{min-width:112px;height:64px;border-radius:14px;border:3px dashed var(--line);background:none;font-family:var(--f-display);font-weight:600;font-size:1.6rem}.slot.act{border:3px solid var(--accent);background:var(--paper)}
+.chip{min-width:72px;min-height:58px;padding:0 18px;border-radius:14px;border:2px solid var(--accent);background:var(--card);color:var(--accent);font-family:var(--f-display);font-weight:600;font-size:1.35rem}
+.chip:active{background:var(--accent);color:var(--card)} .chip:disabled{opacity:.3}
+.zline{position:relative;height:196px;margin-inline:clamp(44px,9vw,76px)}
+.zline hr{position:absolute;left:0;right:0;top:128px;margin:0;border:0;height:8px;border-radius:9px;background:var(--ink)}
+.zline s{position:absolute;top:116px;width:4px;height:32px;margin-left:-2px;background:var(--ink)}.zline s.k{height:20px;top:122px;opacity:.5}
+.flag{position:absolute;top:154px;transform:translateX(-50%);min-height:44px;padding:0 6px;border:0;background:none;font-family:var(--f-display);font-weight:600;font-size:clamp(1rem,2.7vw,1.3rem);white-space:nowrap}
+.flag.win{color:var(--good)} span.flag{font-size:.95rem;color:var(--muted);padding-top:6px}
+.bike{position:absolute;top:38px;width:112px;margin-left:-56px;padding:0;border:0;background:none;text-align:center;cursor:grab;touch-action:none!important}
+.bike svg{width:92px;height:62px;display:block;margin:auto}.bike span{display:block;font-family:var(--f-display);font-weight:600;font-size:1.15rem;line-height:1;color:var(--accent);white-space:nowrap}
+.jump{width:100%;height:168px;display:block}
+#ixp.side{display:flex;flex-direction:column;gap:14px}
+@media (min-width:700px){#ixp.side{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px 24px}#ixp.side .keys{grid-area:1/2/3/3;max-width:none}#ixp.side .inputs{align-self:end}}
+.word{display:flex;gap:7px;flex-wrap:wrap;min-height:64px}
+.word button{width:54px;height:62px;padding:0;border-radius:12px;font-weight:700;font-size:1.7rem;background:var(--card);border:3px solid var(--accent)}
+.word button.no{border-color:var(--warn);background:var(--warn-bg)}.word .sp{width:18px}.word button.empty{border:3px dashed var(--line)}.word button.gone{opacity:.2}
+@media (max-width:520px){.word button{width:42px;height:52px;font-size:1.4rem}}
+@media (prefers-reduced-motion:no-preference){.bike.fly{transition:left .45s ease-out}}
 </style>
 
 <div class="wrap" id="app"></div>
@@ -839,10 +880,14 @@ function pickMixTopic(){const pool=mixPool(S.kid),recent=S.mixRecent=S.mixRecent
  const minN=Math.min(...fs.map(f=>fw[f]||0)),fa=pick(fs.filter(f=>(fw[f]||0)===minN));fw[fa]=(fw[fa]||0)+1;c=c.filter(t=>t.fach===fa);
  const w=c.map(t=>mixWeight(S.kid,t)),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum,i=0;while(i<c.length-1&&(r-=w[i])>0)i++;
  const t=c[i];recent.push(t.id);while(recent.length>6)recent.shift();S.mixFach=t.fach;return t.id}
+/* Falsch gelöste Aufgabenart kommt nach ein paar Aufgaben mit neuen Zahlen noch einmal */
+function takeRedo(){const L=S.redo||[];if(!L.length)return null;const i=L.findIndex(x=>x.due<=S.n);return i<0?null:L.splice(i,1)[0]}
+function redoTask(gen,rd){for(let i=0;i<80;i++){const k=gen(rd.lvl);if(S.tid+':'+qStem(k)===rd.st&&qHash(k.q+'|'+(k.calc||''))!==rd.h)return k}return null}
 function newTask(){
- if(S.mix)S.tid=pickMixTopic();
+ const rd=takeRedo();if(S.mix)S.tid=rd?rd.tid:pickMixTopic();
  const t=UEB[S.kid].find(x=>x.id===S.tid),st=ust(S.kid,S.tid);
- const task=pickVaried(GEN[t.gen],st.lvl,S.kid,S.tid);
+ const task=rd&&redoTask(GEN[t.gen],rd)||pickVaried(GEN[t.gen],st.lvl,S.kid,S.tid);
+ S.isRedo=!!rd;S.first=null;
  S.prevQ=task.q+(task.calc||'');
  if(task.kind==='mc'||task.kind==='tiles')task.order=shuffle((task.opts||task.tiles).map((o,i)=>i));
  S.task=task;S.checked=false;S.tipShown=false;S.msg=null;
@@ -859,7 +904,8 @@ function startUeben(tid){
 function uebenView(app){
  const t=UEB[S.kid].find(x=>x.id===S.tid),st=ust(S.kid,S.tid),f=S.task;
  let body='';
- if(f.kind==='mc')body=`<div class="opts">${f.order.map(i=>`<button class="opt${f.big?' big':''}" data-i="${i}">${esc(f.opts[i])}</button>`).join('')}</div>`;
+ if(f.kind==='ix')body='<div class="ix" id="ix"></div>';
+ else if(f.kind==='mc')body=`<div class="opts">${f.order.map(i=>`<button class="opt${f.big?' big':''}" data-i="${i}">${esc(f.opts[i])}</button>`).join('')}</div>`;
  else if(f.kind==='tiles')body=`<div class="built" id="built" aria-live="polite"></div><div class="tiles">${f.order.map(i=>`<button class="tile" data-i="${i}">${esc(f.tiles[i])}</button>`).join('')}</div>`;
  else if(f.kind==='num')body=`<div class="inputs"><div class="field"><label for="in0">Deine Antwort</label><input id="in0" inputmode="decimal" autocomplete="off"></div>${f.unit?`<span class="unit">${f.unit}</span>`:''}</div>`;
  else if(f.kind==='text')body=`<div class="inputs"><div class="field" style="flex:1"><label for="in0">Your answer</label><input id="in0" class="wide" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div></div>`;
@@ -867,19 +913,20 @@ function uebenView(app){
  else if(f.kind==='multi')body=f.layout==='rows'?`<div class="mrows">${f.fields.map((x,i)=>`<div class="mrow"><span class="mpre">${esc(x.pre)}</span><div class="field"><input id="in${i}" inputmode="numeric" autocomplete="off" aria-label="${esc(x.pre)}"></div>${x.post?`<span class="mpost">${esc(x.post)}</span>`:''}</div>`).join('')}</div>`
   :`<div class="inputs">${f.fields.map((x,i)=>`${i===1&&f.mid?`<span class="mid">${esc(f.mid)}</span>`:''}<div class="field"><label for="in${i}">${esc(x.lab)}</label><input id="in${i}" inputmode="numeric" autocomplete="off" class="short" style="width:150px"></div>`).join('')}</div>`;
  else body=`<div class="inputs"><div class="field"><label for="in0">Ergebnis</label><input id="in0" inputmode="numeric" autocomplete="off"></div><div class="field"><label for="in1">Rest</label><input id="in1" inputmode="numeric" autocomplete="off"></div></div>`;
- app.innerHTML=`<div class="top"><div><span class="fach">${S.mix?'Mix-Runde · ':''}${t.fach} · ${t.titel}</span><p class="muted">Aufgabe ${S.n+1} von ${SESSION}</p></div>
+ app.innerHTML=`<div class="top"><div><span class="fach">${S.mix?'Mix-Runde · ':''}${t.fach} · ${t.titel}</span><p class="muted">Aufgabe ${S.n+1} von ${SESSION}${S.isRedo?' · noch einmal so eine':''}</p></div>
    <div class="actions"><span class="lvl" aria-label="Stufe ${st.lvl} von 3">Stufe ${st.lvl}<span class="lvlbar">${[1,2,3].map(i=>`<i class="${i<=st.lvl?'on':''}"></i>`).join('')}</span></span><span class="starcount">★ ${S.stars}</span><button class="btn ghost small" id="pause">Pause</button></div></div>
    <div class="quiz pop">
     ${f.passage?`<div class="passage">${f.passage}</div>`:''}
     <div class="q">${esc(f.q)}${f.calc?`<span class="calc${f.kind==='text'?' sent':''}">${esc(f.calc)}</span>`:''}</div>${f.img?`<div class="qimg">${f.img}</div>`:''}
-    ${body}<div id="tipbox"></div><div id="fb"></div>
-    <div class="actions" id="acts"><button class="btn" id="check" disabled>Prüfen</button><button class="btn ghost" id="tip">Tipp</button><button class="link" id="skip">Weiß ich noch nicht</button></div>
+    ${body}${usePad(f)?padHtml():''}<div id="tipbox"></div><div id="fb"></div>
+    <div class="actions" id="acts"><button class="btn" id="check" disabled${f.kind==='ix'?' hidden':''}>Prüfen</button><button class="btn ghost" id="tip">Tipp</button><button class="link" id="skip">Weiß ich noch nicht</button></div>
    </div>`;
  $('#pause').onclick=()=>{save(DB);const n=S.n+(S.checked?1:0);if(n>0)sendRound(n);go({view:'kid',kid:S.kid})};
  $('#tip').onclick=()=>{S.tipShown=true;$('#tipbox').innerHTML=`<div class="fb tip pop"><h3>Tipp</h3><p>${esc(f.tip)}</p></div>`;$('#tip').remove()};
  const check=$('#check');let sel=null;
- if(f.kind==='mc'){
-  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(S.checked)return;app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i;check.disabled=false});
+ if(f.kind==='ix')IX[f.ix](f,$('#ix'),{finish:(ok,given)=>finish(ok,given,false),wrong:(given,h)=>wrongTry(given,h)});
+ else if(f.kind==='mc'){
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(S.checked||b.disabled)return;app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i;check.disabled=false});
  }else if(f.kind==='tiles'){
   sel=[];const box=$('#built');
   const draw=()=>{box.innerHTML=sel.length?sel.map((i,k)=>`<button class="tile" data-k="${k}">${esc(f.tiles[i])}</button>`).join(''):'<span class="ph">Tippe die Bausteine in der richtigen Reihenfolge an.</span>';
@@ -891,6 +938,7 @@ function uebenView(app){
   const ins=[...app.querySelectorAll('input')];
   const upd=()=>{check.disabled=ins.some(i=>f.kind==='text'?!i.value.trim():parseNum(i.value)===null)};
   ins.forEach(i=>{i.oninput=upd;i.onkeydown=e=>{if(e.key==='Enter'&&!check.disabled)check.click()}});
+  if(usePad(f))padBind(ins);
   if(!f.passage)ins[0].focus({preventScroll:true});
  }
  check.onclick=()=>{
@@ -901,34 +949,56 @@ function uebenView(app){
   else if(f.kind==='num'){const v=parseNum($('#in0').value);ok=Math.abs(v-f.a)<1e-6||(f.alt||[]).some(x=>Math.abs(v-x)<1e-6);given=$('#in0').value}
   else if(f.kind==='multi'){const v=f.fields.map((x,i)=>parseNum($('#in'+i).value));f._res=v.map((x,i)=>x===f.fields[i].a);ok=f._res.every(Boolean);given=v.join(' | ')}
   else{const a=parseNum($('#in0').value),b=parseNum($('#in1').value);ok=a===f.a[0]&&b===f.a[1];given=f.kind==='time'?a+':'+String(b).padStart(2,'0'):a+' Rest '+b}
-  finish(ok,given,false);
+  if(ok)finish(true,given,false);else wrongTry(given);
  };
  $('#skip').onclick=()=>finish(false,'weiß ich noch nicht',true);
 
+ /* Erster Fehler: passender Hinweis und zweiter Versuch. Zweiter Fehler: Lösung. Rückgabe true = Aufgabe ist beendet */
+ function wrongTry(given,h){
+  if(S.checked)return true;
+  if(S.first!=null||f.kind==='mc'&&f.opts.length<3){finish(false,given,false);return true}
+  S.first=given;
+  $('#fb').innerHTML=`<div class="fb hint pop"><h3>Noch nicht ganz. Du hast noch einen Versuch.</h3><p>${h||hintFor(f,given)}</p></div>`;
+  $('#fb').scrollIntoView({block:'nearest'});
+  if(f.kind==='mc'){const b=app.querySelector(`.opt[data-i="${sel}"]`);b.classList.remove('sel');b.classList.add('wrong');b.disabled=true;sel=null;check.disabled=true}
+  else if(f.kind!=='tiles'&&f.kind!=='ix'){const ins=[...app.querySelectorAll('input')];
+   ins.forEach((i,k)=>{if(f.kind==='multi'&&f._res[k]){i.classList.add('right');i.readOnly=true}else if(f.kind!=='text')i.value=''});
+   if(f.kind!=='text')check.disabled=true;const n=ins.find(i=>!i.readOnly||i.inputMode==='none'&&!i.classList.contains('right'));if(n)n.focus({preventScroll:true})}
+  return false;
+ }
+
  function finish(ok,given,skipped){
-  if(S.checked)return;S.checked=true;if(f.onResult)f.onResult(ok&&!skipped);
+  if(S.checked)return;S.checked=true;const first=S.first,second=ok&&first!=null;if(first!=null)given=first+(second?' (2. Versuch richtig)':skipped?' (dann: weiß ich noch nicht)':' (2. Versuch: '+given+')');
+  if(f.onResult)f.onResult(ok&&!second&&!skipped);
   const old=st.lvl;let lvMsg='';
   st.total++;st.last=Date.now();
-  if(ok){st.right++;S.right++;st.up++;st.down=0;S.stars++;
+  const logErr=()=>{DB.fehler=DB.fehler||{};const L=DB.fehler[S.kid]=DB.fehler[S.kid]||[];
+   L.unshift({tid:S.tid,lvl:old,q:f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':''),given,date:Date.now()});S.errs.push((S.mix?t.titel+' · ':'')+'Stufe '+old+': '+f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':'')+' | Antwort: '+given);L.length=Math.min(L.length,40)};
+  let later=false;
+  if(second){/* zählt nicht als „gleich richtig“, gibt aber einen Stern und keinen Abstieg */
+   S.fixed=(S.fixed||0)+1;S.stars++;st.up=0;st.down=0;DB.sterne=DB.sterne||{};DB.sterne[S.kid]=sterne(S.kid)+1;logErr()}
+  else if(ok){st.right++;S.right++;st.up++;st.down=0;S.stars++;
    DB.sterne=DB.sterne||{};DB.sterne[S.kid]=sterne(S.kid)+1;
    if(st.up>=3&&st.lvl<3){st.lvl++;st.up=0;S.stars++;DB.sterne[S.kid]++;lvMsg=`<p class="lvup">Stark! Du bist jetzt auf Stufe ${st.lvl}. Dafür gibt es einen Extra-Stern.</p>`}}
   else{st.down++;st.up=0;
    if(st.down>=2&&st.lvl>1){st.lvl--;st.down=0;lvMsg=`<p>Wir gehen kurz auf Stufe ${st.lvl} zurück und üben dort weiter.</p>`}
-   DB.fehler=DB.fehler||{};const L=DB.fehler[S.kid]=DB.fehler[S.kid]||[];
-   L.unshift({tid:S.tid,lvl:old,q:f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':''),given,date:Date.now()});S.errs.push((S.mix?t.titel+' · ':'')+'Stufe '+old+': '+f.q+(f.calc?' '+f.calc:'')+(f.ilog?' ['+f.ilog+']':'')+' | Antwort: '+given);L.length=Math.min(L.length,40);
+   logErr();
+   if(!S.isRedo&&S.n+3<SESSION){(S.redo=S.redo||[]).push({tid:S.tid,lvl:old,st:S.prevStem,h:qHash(f.q+'|'+(f.calc||'')),due:S.n+3});later=true}
   }
   save(DB);
   if(f.kind==='mc')app.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const i=+b.dataset.i;if(i===0)b.classList.add('right');else if(i===sel)b.classList.add('wrong')});
   else if(f.kind==='tiles'){app.querySelectorAll('.tile').forEach(b=>b.disabled=true);$('#built').classList.add(ok?'right':'wrong')}
-  else app.querySelectorAll('input').forEach((i,k)=>{i.disabled=true;const g=f.kind==='multi'&&f._res&&!skipped?f._res[k]:ok;i.classList.add(g?'right':'wrong')});
+  else if(f.kind==='ix')app.querySelectorAll('#ix button').forEach(b=>b.disabled=true);
+  else app.querySelectorAll('input').forEach((i,k)=>{i.disabled=true;i.classList.remove('right','wrong');const g=f.kind==='multi'&&f._res&&!skipped?f._res[k]:ok;i.classList.add(g?'right':'wrong')});
   const sol=(f.kind==='text'||f.kind==='tiles')?`Richtig ist: <b>${esc(f.a[0])}</b>.<br>`:f.kind==='num'?`Richtig ist: <b>${f.unit==='€'?eur(f.a):zahl(f.a)}${f.unit?' '+f.unit:''}</b>.<br>`:f.kind==='time'?`Richtig ist: <b>${uhr(f.a[0],f.a[1])} Uhr</b>.<br>`:f.kind==='rest'?`Richtig ist: <b>${f.a[0]} Rest ${f.a[1]}</b>.<br>`:f.kind==='multi'?`Richtig ist: <b>${f.sol}</b>.<br>`:'';
+  const kp=$('#keys');if(kp)kp.remove();
   const fb=$('#fb');
-  if(ok)fb.innerHTML=`<div class="fb ok pop"><h3>${pick(['Richtig, super!','Genau!','Klasse, stimmt!','Richtig!'])} ★</h3>${lvMsg}<details><summary>Erklärung ansehen</summary><p>${f.erk}</p></details></div>`;
-  else fb.innerHTML=`<div class="fb ${skipped?'skip':'no'} pop"><h3>${skipped?'Kein Problem, so geht es:':'Noch nicht ganz. So geht es:'}</h3><p>${sol}${f.erk}</p>${lvMsg}</div>`;
+  if(ok)fb.innerHTML=`<div class="fb ok pop"><h3>${second?'Richtig, selbst verbessert!':pick(['Richtig, super!','Genau!','Klasse, stimmt!','Richtig!'])} ★</h3>${lvMsg}<details><summary>Erklärung ansehen</summary><p>${f.erk}</p></details></div>`;
+  else fb.innerHTML=`<div class="fb ${skipped?'skip':'no'} pop"><h3>${skipped?'Kein Problem, so geht es:':'Noch nicht ganz. So geht es:'}</h3><p>${sol}${f.erk}</p>${later?'<p>So eine Aufgabe kommt gleich noch einmal, mit anderen Zahlen oder Wörtern.</p>':''}${lvMsg}</div>`;
   const last=S.n===SESSION-1;
   $('#acts').innerHTML=`<button class="btn" id="next">${last?'Fertig':'Nächste Aufgabe'}</button>`;
   $('#next').onclick=()=>{if(last){sendRound(SESSION);go(Object.assign({},S,{view:'uebenDone'}))}else{S.n++;newTask();render();window.scrollTo(0,0)}};
-  $('#next').focus({preventScroll:true});
+  $('#next').focus({preventScroll:true});$('#acts').scrollIntoView({block:'nearest'});
  }
 }
 
@@ -941,8 +1011,8 @@ function uebenDone(app){
  const nb=nextBadge(now);
  app.innerHTML=`<div class="quiz done pop"><span class="fach">${S.mix?'Mix-Runde aus verschiedenen Themen':t.fach+' · '+t.titel}</span>
   <div class="bigstars" style="letter-spacing:0">★ ${S.stars}</div>
-  <h2>${S.right>=8?'Super gemacht!':S.right>=5?'Gut gemacht!':'Gut, dass du drangeblieben bist!'}</h2>
-  <p class="num">${S.right} von ${SESSION} richtig${S.mix?'':` · jetzt Stufe ${st.lvl} von 3`}</p>
+  <h2>${S.right+(S.fixed||0)>=8?'Super gemacht!':S.right+(S.fixed||0)>=5?'Gut gemacht!':'Gut, dass du drangeblieben bist!'}</h2>
+  <p class="num" style="white-space:normal">${S.fixed?`${S.right} von ${SESSION} gleich richtig, ${S.fixed} selbst verbessert`:`${S.right} von ${SESSION} richtig`}${S.mix?'':` · jetzt Stufe ${st.lvl} von 3`}</p>
   ${badge}
   ${nb?`<p class="muted">Noch ${nb[0]-now} Sterne bis zum Abzeichen „${nb[1]}“.</p>`:''}
   <div class="actions" style="justify-content:center"><button class="btn" id="again">Noch eine Runde</button><button class="btn ghost" id="more">Anderes Thema</button></div></div>`;
@@ -3458,6 +3528,140 @@ UEB.leonie.unshift({id:'u-prozstart',gen:'prozstart',fach:'Mathe',titel:'Prozent
  for(const k of Object.keys(F)){const L=UEB[k];for(const t of L)if(t.grp==='probe')t.grp='fit';
   const pr=F[k].map(id=>L.find(x=>x.id===id)).filter(Boolean);pr.forEach(t=>t.grp='ferien');UEB[k]=[...pr,...L.filter(x=>!F[k].includes(x.id))];}}
 GRP.ferien='Ferien: an deinen Schwachstellen üben';
+/* ================= Umbau Schritt 1 (23.12.2026): Hinweise passend zum Fehler, Zahlenfeld, Übungen zum Anfassen ================= */
+/* Eigenes Zahlenfeld: Die iPad-Tastatur verdeckt sonst die halbe Aufgabe. Angeschlossene Tastaturen gehen weiter */
+function usePad(f){return ['num','rest','time','multi'].includes(f.kind)}
+function padHtml(){return `<div class="keys" id="keys">${['7','8','9','⌫','4','5','6','−','1','2','3',','].map(k=>`<button data-k="${k}"${k==='⌫'?' aria-label="Löschen"':''}>${k}</button>`).join('')}<button class="w" data-k="0">0</button></div>`}
+function padBind(ins){
+ let cur=ins[0];ins.forEach(i=>{i.inputMode='none';i.setAttribute('inputmode','none');i.addEventListener('focus',()=>{cur=i})});
+ document.querySelectorAll('#keys button').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{
+  if(cur.readOnly||cur.disabled)cur=ins.find(i=>!i.readOnly&&!i.disabled)||cur;if(cur.readOnly||cur.disabled)return;
+  const k=b.dataset.k;let v=cur.value;
+  if(k==='⌫')v=v.slice(0,-1);else if(k==='−')v=/^[−-]/.test(v)?v.slice(1):'−'+v;else if(k===','){if(v&&!v.includes(','))v+=','}else if(v.length<12)v+=k;
+  cur.value=v;cur.dispatchEvent(new Event('input',{bubbles:true}));cur.focus({preventScroll:true})}});
+}
+/* Hinweis zum Fehler: nennt nie die Lösung */
+function hintFor(f,given){
+ const tip=esc(f.tip||'Lies die Aufgabe noch einmal ganz genau.');
+ if(f.kind==='text'||f.kind==='tiles'){
+  const g=normEn(given);let best='';f.a.forEach(x=>{const w=normEn(x);let i=0;while(i<g.length&&i<w.length&&g[i]===w[i])i++;if(i>best.length)best=w.slice(0,i)});
+  if(f.a.every(x=>!x.trim().includes(' '))&&!g.includes(' '))return best.length?`Bis „${esc(best)}“ stimmt es. ${g.length>best.length?'Schau dir den nächsten Buchstaben an.':'Da fehlt noch etwas.'}`:tip;
+  const n=(g.startsWith(best)&&(g.length===best.length||g[best.length]===' ')?best:best.replace(/\S*$/,'')).trim();
+  return n?`Der Anfang stimmt: „${esc(n)}“. ${tip}`:tip}
+ if(f.kind==='multi'){const n=f._res.filter(Boolean).length;return (n?'Die grünen Felder stimmen schon. ':'')+tip}
+ if(f.kind==='rest'){const v=String(given).match(/^(.*) Rest (.*)$/);if(v&&parseNum(v[1])===f.a[0])return 'Das Ergebnis stimmt, der Rest noch nicht. Rechne die Probe mit Malnehmen.';return tip}
+ if(f.kind!=='num')return tip;
+ const v=parseNum(given),a=f.a,text=f.q+' '+(f.calc||'');if(v===null||!isFinite(v))return tip;
+ let m=text.match(/(\d+) % von ([\d.,\s\u202f\u00a0]+?) ?€/);
+ if(m&&v===+m[1])return `${m[1]} ist die Prozentzahl. Gesucht sind Euro. ${tip}`;
+ if(a!==0&&v===-a)return 'Die Zahl stimmt, das Vorzeichen noch nicht. '+tip;
+ m=text.match(/Berechne: \(?−?(\d+)\)?([²³⁴])$/);if(m){const e={'²':2,'³':3,'⁴':4}[m[2]];if(Math.abs(v)===m[1]*e)return `Hoch ${e} heißt ${Array(e).fill(m[1]).join(' · ')}, nicht ${m[1]} · ${e}.`}
+ m=(f.calc||'').match(/^([\d\s\u202f\u00a0.]+) \+ ___ = ([\d\s\u202f\u00a0.]+)$/);
+ if(m){const n=parseNum(m[1]),z=parseNum(m[2]),r=n+v;if(n!==null&&z!==null&&Number.isInteger(v))return `Mach die Probe: ${zahl(n)} + ${zahl(v)} = ${zahl(r)}. ${r<z?`Da fehlen noch ${zahl(z-r)}.`:`Das sind ${zahl(r-z)} zu viel.`}`}
+ if(a&&v)for(const k of [10,100,1000,.1,.01,.001])if(Math.abs(v-a*k)<1e-9*Math.max(1,Math.abs(v)))return 'Die Ziffern stimmen, aber nicht die Stelle. Prüfe die Nullen und das Komma. '+tip;
+ return tip;
+}
+const BIKE_SVG='<svg viewBox="0 0 92 62" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="currentColor" stroke-width="5"><circle cx="19" cy="42" r="15"/><circle cx="73" cy="42" r="15"/></g><path d="M19 42 34 20h28L46 42H19M34 20l12 22M62 20l11 22M62 20l-3-9h9" stroke="#e2452f" stroke-width="6"/><path d="M27 15h13" stroke="currentColor" stroke-width="7"/></svg>';
+/* Zahleneingabe in den Übungen: gleiches Feld wie sonst */
+function ixNum(el,unit,cb){
+ el.className='side';el.innerHTML=`<div class="inputs"><div class="field"><label for="in0">Deine Antwort</label><input id="in0" autocomplete="off"></div>${unit?`<span class="unit">${unit}</span>`:''}</div>${padHtml()}<div><button class="btn" id="ixok" disabled>Prüfen</button></div>`;
+ const i=$('#in0'),ok=$('#ixok');padBind([i]);i.oninput=()=>{ok.disabled=parseNum(i.value)===null};i.onkeydown=e=>{if(e.key==='Enter'&&!ok.disabled)ok.click()};
+ ok.onclick=()=>{const g=i.value;cb(parseNum(g),g);if(!S.checked){i.value='';ok.disabled=true;i.focus({preventScroll:true})}else{i.disabled=true}};
+ i.focus({preventScroll:true});
+}
+function ixDrag(el,track,move,up){el.onpointerdown=e=>{if(el.disabled)return;e.preventDefault();el.classList.remove('fly');el.setPointerCapture(e.pointerId);const r=track.getBoundingClientRect();
+ el.onpointermove=m=>move(Math.max(0,Math.min(1,(m.clientX-r.left)/r.width)));
+ el.onpointerup=el.onpointercancel=()=>{el.onpointermove=el.onpointerup=el.onpointercancel=null;up()}}}
+const clearHint=()=>{$('#fb').innerHTML=''};
+const IX={
+ /* Prozentstreifen: erst einstellen, dann Euro ausrechnen */
+ strip(f,w,api){const n=f.p/10,box=f.G/10;let cur=f.p===60?30:60,lab=false,two=false;
+  w.innerHTML=`<p class="ixsub">Zieh den Griff auf ${f.p} %.</p><div class="strip"><div class="striplab"></div><div class="cells">${'<div></div>'.repeat(10)}</div><button class="grip" role="slider" aria-label="Prozent einstellen" aria-valuemin="0" aria-valuemax="100"></button><div class="ends"><span>0 €</span><span>${zahl(f.G)} €</span></div></div><div id="ixp"></div>`;
+  const g=w.querySelector('.grip'),L=w.querySelector('.striplab');
+  const draw=()=>{g.style.left=L.style.left=cur+'%';L.textContent=cur+' %';g.setAttribute('aria-valuenow',cur);w.querySelectorAll('.cells div').forEach((c,i)=>{c.className=i*10<cur?'on':'';c.textContent=lab?zahl(box)+' €':''})};
+  const chk=()=>{if(cur!==f.p||two)return;two=true;g.disabled=true;w.querySelector('.ixsub').textContent=`Genau, das ${n===1?'ist 1':`sind ${n}`} von 10 Kästchen. Der ganze Streifen ist ${zahl(f.G)} € wert. Wie viel Euro sind gefärbt?`;
+   ixNum($('#ixp'),'€',(v,given)=>{if(v===f.a){lab=true;draw();return api.finish(true,given)}
+    lab=true;draw();api.wrong(given,v===f.p?`${f.p} ist die Prozentzahl. Gesucht sind Euro. Im Streifen steht jetzt, was ein Kästchen wert ist.`:v===box?`${zahl(box)} € ist nur ein Kästchen, also 10 %. Gefärbt sind aber ${n}.`:v===f.G-f.a?'Das ist der weiße Teil. Gesucht ist der gefärbte.':`Teile ${zahl(f.G)} € zuerst auf 10 Kästchen auf. Im Streifen steht jetzt, was eines wert ist.`)})};
+  ixDrag(g,w.querySelector('.cells'),x=>{if(!two){cur=Math.round(x*10)*10;draw()}},chk);
+  g.onkeydown=e=>{const d={ArrowLeft:-10,ArrowRight:10}[e.key];if(d&&!two){cur=Math.max(0,Math.min(100,cur+d));draw();chk()}};draw()},
+ /* Hochzahl: antippen, wozu sie gehört, dann ausrechnen */
+ pow(f,w,api){const n=f.n,on=new Set();
+  w.innerHTML=`<p class="ixsub">Wozu gehört die Hochzahl? Tippe alles an, was dazugehört.</p><div class="pow">${f.br?'<span>(</span>':''}<button data-i="m" aria-pressed="false" aria-label="Minus">−</button><button data-i="n" aria-pressed="false">${n}</button>${f.br?'<span>)</span>':''}<sup>${f.e}</sup></div><div class="powopen"></div><div id="ixp"><div class="ixrow mid2"><button class="btn" id="ixc" disabled>Prüfen</button></div></div>`;
+  const bs=w.querySelectorAll('.pow button');
+  bs.forEach(b=>b.onclick=()=>{const i=b.dataset.i;on.has(i)?on.delete(i):on.add(i);b.classList.toggle('on',on.has(i));b.setAttribute('aria-pressed',on.has(i));$('#ixc').disabled=!on.size});
+  $('#ixc').onclick=()=>{
+   if(!on.has('n')||on.has('m')!==f.br){api.wrong(on.has('m')&&on.has('n')?'Minus auch angetippt':'nur '+(on.has('m')?'Minus':'die Zahl')+' angetippt',f.br?`Hier steht eine Klammer um −${n}. Die Hochzahl gehört zu allem in der Klammer.`:'Hier steht keine Klammer. Dann gehört die Hochzahl nur zur Zahl direkt daneben.');return}
+   clearHint();bs.forEach(b=>b.disabled=true);
+   w.querySelector('.powopen').innerHTML='= '+(f.br?`<mark>${Array(f.e).fill(`(−${n})`).join(' · ')}</mark>`:`−<mark>${Array(f.e).fill(n).join(' · ')}</mark>`);
+   w.querySelector('.ixsub').textContent='Genau. So sieht es ausgeschrieben aus. Rechne jetzt aus.';
+   ixNum($('#ixp'),'',(v,given)=>{if(v===f.a)return api.finish(true,given);
+    api.wrong(given,v===-f.a?(f.br?`Zähl die Minuszeichen: Es sind ${f.e}. Eine gerade Anzahl ergibt Plus, eine ungerade Minus.`:'Die Zahl stimmt. Aber vor dem gelben Feld steht noch ein Minus.'):Math.abs(v)===n*f.e?`Hoch ${f.e} heißt ${Array(f.e).fill(n).join(' · ')}, nicht ${n} · ${f.e}.`:'Rechne zuerst nur das gelbe Feld aus.')})}},
+ /* Rechenbögen: jeder Summand wird malgenommen */
+ arc(f,w,api){const {k,a,b}=f,A=k*a,B=k*b,sg=x=>(x<0?'− ':'+ ')+Math.abs(x),fx=x=>jT(x,'x'),fill=[null,null];let act=0;
+  const opt=[fx(A),sg(B),sg(-B),sg(b)];[a+k,a+k+1,a+k+2].some(x=>x&&x!==A&&opt.push(fx(x)));const cards=shuffle([...new Set(opt)]);
+  w.innerHTML=`<p class="ixsub">Tippe die passenden Karten an. Zu jedem Feld gehört ein Bogen.</p><svg class="arcs" viewBox="0 0 560 170" aria-hidden="true"><g fill="none" stroke-width="7" stroke-linecap="round"><path d="M112 88Q190 10 262 84"/><path d="M112 88Q240-52 412 84"/></g><g font-family="Fredoka,sans-serif" font-weight="600" font-size="60" fill="currentColor" text-anchor="middle"><text x="105" y="148">${jM(k)}</text><text x="170" y="148">(</text><text x="262" y="148">${fx(a)}</text><text x="340" y="148">${b<0?'−':'+'}</text><text x="412" y="148">${Math.abs(b)}</text><text x="466" y="148">)</text></g></svg>
+   <div class="ixrow mid2"><span class="unit" style="padding:0">=</span><button class="slot" aria-label="Erstes Feld"></button><button class="slot" aria-label="Zweites Feld"></button></div><div class="ixrow mid2">${cards.map(c=>`<button class="chip">${c}</button>`).join('')}</div><div class="ixrow mid2"><button class="btn" id="ixc">Prüfen</button></div>`;
+  const sl=[...w.querySelectorAll('.slot')],ar=[...w.querySelectorAll('.arcs path')],ch=[...w.querySelectorAll('.chip')];
+  const draw=()=>{sl.forEach((s,i)=>{s.textContent=fill[i]||'';s.classList.toggle('act',i===act);ar[i].style.stroke=fill[i]?'var(--accent)':i===act?'var(--star)':'var(--line)'});ch.forEach(c=>c.disabled=fill.includes(c.textContent));$('#ixc').disabled=!fill.every(Boolean)};
+  sl.forEach((s,i)=>s.onclick=()=>{act=i;fill[i]=null;draw()});ch.forEach(c=>c.onclick=()=>{fill[act]=c.textContent;if(!fill[1-act])act=1-act;draw()});
+  $('#ixc').onclick=()=>{const [x,y]=fill,given=x+' '+y;if(x===fx(A)&&y===sg(B))return api.finish(true,given);
+   const h=!/x/.test(x)||/x/.test(y)?'Das x gehört ins erste Feld, die Zahl ohne x ins zweite.':x!==fx(A)?`Schau auf den ersten Bogen: ${jM(k)} mal ${fx(a)}, nicht plus.`:y===sg(b)?`Der zweite Bogen fehlt: Auch ${b<0?'die −':'die '}${Math.abs(b)} wird mit ${jM(k)} malgenommen.`:`Die Zahl stimmt, das Vorzeichen nicht. Was ergibt ${k<0?'Minus':'Plus'} mal ${b<0?'Minus':'Plus'}?`;
+   const bad=/x/.test(y)||!/x/.test(x)?-1:x!==fx(A)?0:1;if(!api.wrong(given,h)){if(bad<0){fill[0]=fill[1]=null;act=0}else{fill[bad]=null;act=bad}draw()}};draw()},
+ /* Runden: Nachbarn finden, dann das Rad zum näheren schieben */
+ round(f,w,api){const {n,s}=f,lo=n-n%s,hi=lo+s,x=(n-lo)/s,nm=STN[s];
+  const c=[[lo,s],[n-n%(s*10),s*10],[n-n%(s/10),s/10]];
+  w.innerHTML=`<p class="ixsub">Zwischen welchen beiden ${nm}n liegt die Zahl?</p><div class="ixrow">${shuffle(c).map(([a,d])=>`<button class="chip" data-d="${d}">${zahl(a)} und ${zahl(a+d)}</button>`).join('')}</div>`;
+  w.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;if(d===s){clearHint();return line()}
+   b.disabled=true;api.wrong(b.textContent,d>s?`Diese Zahlen sind ${zahl(d)} auseinander. Zwei benachbarte ${nm} sind nur ${zahl(s)} auseinander.`:`Diese Zahlen sind nur ${zahl(d)} auseinander. Bei ${nm}n sind es ${zahl(s)}.`)});
+  function line(){
+   w.innerHTML=`<p class="ixsub">Richtig. Schieb das Rad zum ${nm}, der näher dran ist.</p><div class="zline"><hr>${Array.from({length:11},(_,i)=>`<s class="${i%5?'k':''}" style="left:${i*10}%"></s>`).join('')}<button class="flag" data-v="${lo}" style="left:0">${zahl(lo)}</button><span class="flag" style="left:50%">Mitte</span><button class="flag" data-v="${hi}" style="left:100%">${zahl(hi)}</button><button class="bike fly" aria-label="Rad bei ${zahl(n)}"><span>${zahl(n)}</span>${BIKE_SVG}</button></div>`;
+   const b=w.querySelector('.bike');let p;const put=v=>{p=v;b.style.left=v*100+'%'};put(x);
+   const go=v=>{b.classList.add('fly');put(v===lo?0:1);if(v===f.a){w.querySelector(`[data-v="${v}"]`).classList.add('win');return api.finish(true,zahl(v))}
+    if(!api.wrong(zahl(v),`Von ${zahl(n)} bis ${zahl(lo)} sind es ${zahl(n-lo)}, bis ${zahl(hi)} sind es ${zahl(hi-n)}. Was ist kürzer?${hi-n===n-lo?' Genau in der Mitte wird aufgerundet.':''}`))setTimeout(()=>b.isConnected&&!S.checked&&put(x),500)};
+   ixDrag(b,w.querySelector('.zline'),put,()=>{if(p<=.06&&x>.06||p<=.01)go(lo);else if(p>=.94&&x<.94||p>=.99)go(hi);else{b.classList.add('fly');put(x)}});
+   w.querySelectorAll('[data-v]').forEach(q=>q.onclick=()=>go(+q.dataset.v))}},
+ /* Ergänzen: in Sprüngen bis 10 000 */
+ jump(f,w,api){const n=f.n,G=10000,need=f.a,J=[],pos=()=>n+J.reduce((a,b)=>a+b,0);
+  w.innerHTML=`<p class="ixsub">Spring genau bis 10 000. Tipp: erst zum vollen Hunderter.</p><svg class="jump" aria-hidden="true"></svg><div id="ixp"><div class="ixrow mid2">${[10,100,1000].map(j=>`<button class="chip" data-j="${j}">+${zahl(j)}</button>`).join('')}<button class="btn ghost small" id="ixu">Sprung zurück</button></div><p class="ixsub" id="ixm" aria-live="polite" style="text-align:center;margin-top:12px"></p></div>`;
+  const svg=w.querySelector('svg');
+  const draw=()=>{if(!svg.isConnected)return;const W=svg.clientWidth||600,X=v=>34+(v-n)/need*(W-96),y=110;let a=n,o=`<path d="M16 ${y}H${W-16}" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>`;
+   J.forEach(j=>{const p=X(a),q=X(a+j),h=Math.max(16,Math.min(52,(q-p)*.7));o+=`<path d="M${p} ${y-5}Q${(p+q)/2} ${y-5-h*1.6} ${q} ${y-5}" fill="none" style="stroke:var(${j>=100?'--accent':'--star'})" stroke-width="5"/>`;a+=j});
+   const c=X(a),T=(x,yy,v,an,col)=>`<text x="${x}" y="${yy}" text-anchor="${an}" style="fill:${col}" font-family="Fredoka,sans-serif" font-weight="600" font-size="21">${zahl(v)}</text>`;
+   o+=`<path d="M${X(G)} ${y}V${y-60}h34l-9 11 9 11h-34" style="fill:var(--star)" stroke="currentColor" stroke-width="4"/>`+T(W-52,y+38,G,'middle','currentColor');
+   if(a<G)o+=c>W-180?T(Math.min(c,W-120),y-72,a,'middle','var(--accent)'):T(Math.max(14,c-24),y+38,a,'start','var(--accent)');
+   o+=`<circle cx="${c}" cy="${y}" r="13" fill="#e2452f" stroke="#fff" stroke-width="4"/>`;svg.innerHTML=o};
+  const ro=new ResizeObserver(draw);ro.observe(svg);draw();
+  const msg=t=>{const m=$('#ixm');if(m)m.textContent=t};
+  w.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(pos()+j>G)return msg(`Mit +${zahl(j)} landest du bei ${zahl(pos()+j)}, das ist zu weit. Nimm einen kleineren Sprung.`);J.push(j);msg('');draw();if(pos()===G)sum()});
+  $('#ixu').onclick=()=>{J.pop();msg('');draw()};
+  function sum(){const parts=[1000,100,10].map(k=>[k,J.filter(j=>j===k).length]).filter(x=>x[1]).map(([k,c])=>`${c} mal ${zahl(k)}`).join(' und ');
+   w.querySelector('.ixsub').textContent=J.length>1?`Angekommen! Deine Sprünge: ${parts}. Wie viel ist das zusammen?`:'Angekommen! Wie weit bist du gesprungen?';
+   ixNum($('#ixp'),'',(v,given)=>v===need?api.finish(true,given):api.wrong(given,hintFor({kind:'num',q:'',calc:`${zahl(n)} + ___ = 10 000`,a:need,tip:f.tip},given)))}},
+ /* Englische Wörter aus Buchstaben legen */
+ spell(f,w,api){const L=[...f.w],pool=shuffle(L.map((c,i)=>({c,i})).filter(o=>o.c!==' ')),want=f.w.replace(/ /g,''),put=[];let bad=-1;
+  w.innerHTML=`${'speechSynthesis' in window?'<div><button class="btn ghost small" id="ixs">Anhören</button></div>':''}<p class="ixsub">Tippe die Buchstaben der Reihe nach an.</p><div class="word" id="ixb"></div><div class="word" id="ixl"></div><div><button class="btn" id="ixc">Prüfen</button></div>`;
+  const draw=()=>{let k=0;$('#ixb').innerHTML=L.map(c=>{if(c===' ')return '<span class="sp"></span>';const j=k++;return put[j]?`<button data-k="${j}" class="${bad>=0&&j>=bad?'no':''}" aria-label="${put[j].c} entfernen">${put[j].c}</button>`:'<button class="empty" disabled aria-label="leer"></button>'}).join('');
+   $('#ixl').innerHTML=pool.map(o=>`<button data-o="${o.i}"${put.includes(o)?' class="gone" disabled':''}>${o.c}</button>`).join('');$('#ixc').disabled=put.length<want.length;
+   w.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{bad=-1;put.splice(+b.dataset.k,1);draw()});w.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{bad=-1;put.push(pool.find(o=>o.i===+b.dataset.o));draw()})};
+  const sp=$('#ixs');if(sp)sp.onclick=()=>{try{const Y=speechSynthesis,u=new SpeechSynthesisUtterance(f.w),V=Y.getVoices();const v=V.find(v=>/^en[-_]GB/i.test(v.lang))||V.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.lang='en-GB';u.rate=.8;Y.cancel();Y.speak(u)}catch(e){sp.hidden=true}};
+  $('#ixc').onclick=()=>{const got=put.map(o=>o.c).join('');if(got===want)return api.finish(true,f.w);let i=0;while(got[i]===want[i])i++;bad=i;draw();
+   api.wrong(got,i?`Bis „${got.slice(0,i)}“ stimmt es. Ab dem gelben Buchstaben passt es noch nicht.`:'Der erste Buchstabe passt noch nicht. Sprich das Wort langsam mit.')};draw()}
+};
+/* Aufgaben für die Übungen */
+function ixStrip(l){const p=pick(l===1?[10,20,30,50]:[20,30,40,60,70]),G=ri(2,l===1?10:24)*10,a=G*p/100;return {kind:'ix',ix:'strip',p,G,a,q:`Prozentstreifen: Wie viel sind ${p} % von ${zahl(G)} €?`,tip:'10 % sind immer ein Kästchen: durch 10 teilen.',erk:`Ein Kästchen ist ${zahl(G)} : 10 = ${zahl(G/10)} €. ${p/10} mal ${zahl(G/10)} € = <b>${zahl(a)} €</b>.`}}
+function ixPow(l){const e=l===1?2:pick([2,3]),n=e===3?ri(2,5):ri(2,l===1?10:12),br=Math.random()<.5,a=br?Math.pow(-n,e):-Math.pow(n,e);
+ return {kind:'ix',ix:'pow',n,e,br,a,q:`Hochzahl aufklappen: ${br?`(−${n})`:'−'+n}${['','','²','³'][e]}`,tip:MP_TIP,erk:mpErk(n,e,br)}}
+function ixArc(l){const k=l===3?-ri(2,6):ri(2,9),a=ri(2,l===1?6:9),b=ri(2,9)*(l===3||Math.random()<.6?-1:1),ok=jS([[k*a,'x'],[k*b,'']]);
+ return {kind:'ix',ix:'arc',k,a,b,q:`Rechenbögen, multipliziere aus: ${jM(k)}(${jS([[a,'x'],[b,'']])})`,tip:'Zeichne in Gedanken zwei Bögen: Der Faktor vor der Klammer trifft jeden Summanden.',erk:`${jM(k)} · ${a}x = ${jT(k*a,'x')} und ${jM(k)} · ${b<0?'('+jM(b)+')':b} = ${jM(k*b)}<br>Ergebnis: <b>${ok}</b>`}}
+function ixRound(l){const s=pick(l===1?[100,1000]:[100,1000,10000]);let n;do{n=l===1?ri(1001,99999):ri(10001,999999)}while(n%s===0||n<s*10||n%(s*10)<s||new Set([n-n%s,n-n%(s*10),n-n%(s/10)]).size<3);
+ return {kind:'ix',ix:'round',n,s,a:rund(n,s),q:`Zahlenstrahl: Runde ${zahl(n)} auf ${STN[s]}.`,tip:`Zwei benachbarte ${STN[s]} sind genau ${zahl(s)} auseinander.`,erk:rundErk(n,s)}}
+function ixJump(l){const n=l===1?pick([9000+ri(1,9)*10,9900+ri(1,9)*10,9000+ri(1,8)*100+ri(1,9)*10]):ri(5,9)*1000+ri(0,9)*100+ri(1,9)*10;
+ return {kind:'ix',ix:'jump',n,a:10000-n,q:`Mit Sprüngen ergänzen: ${zahl(n)} + ? = 10 000`,tip:E10,erk:e10Erk(n)}}
+function ixSpell(L){const v=fresh(L.filter(x=>/^[a-z ]{3,11}$/.test(x[1])));return {kind:'ix',ix:'spell',w:v[1],a:v[1],q:`Lege das englische Wort für „${v[2]}“.`,img:emo(v[0]),tip:`Es fängt mit „${v[1][0]}“ an.`,erk:`${esc(v[2])} = <b>${esc(v[1])}</b>`}}
+/* In die bestehenden Themen mischen, damit Lernstand und Themenliste gleich bleiben. p = Anteil je Stufe */
+for(const [g,mk,p] of [['prozstart',ixStrip,[.45,.35,0]],['minpot',ixPow,[.45,.3,0]],['jedes',ixArc,[.4,.25,.35]],['rundschritt',ixRound,[.35,.4,.3]],['runden',ixRound,[.25,.25,0]],['erg10k',ixJump,[.35,.35,0]],
+ ['eng4',()=>ixSpell(ENG4),[0,.5,.2]],['hallo',()=>ixSpell(HALLO),[0,.5,.2]]]){const old=GEN[g];GEN[g]=l=>Math.random()<p[l-1]?mk(l):old(l)}
+
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
