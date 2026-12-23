@@ -12,7 +12,7 @@
 <title>Lernstand-Check</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Familjen+Grotesk:wght@500;700&family=Fredoka:wght@500;600&display=swap">
 <style>
 /* Layout: eine Spalte wie ein Schulheft auf Karopapier, große Tippflächen fürs Tablet */
 :root{
@@ -194,6 +194,30 @@ details.check[open]{display:flex;flex-direction:column;gap:14px}
 .plan li b{display:block}.plan .btn{width:100%;min-height:64px;font-size:1.25rem}
 details.alle>summary{font-family:var(--f-display);font-size:1.15rem;font-weight:600;color:var(--ink);min-height:52px;display:flex;align-items:center}
 details.alle{font-size:inherit}details.alle>summary{padding:0 16px;border:2px solid var(--line);border-radius:16px;background:var(--card);justify-content:space-between}details.alle>summary::after{content:'▾';color:var(--accent);font-size:1.5rem}details.alle[open]>summary::after{content:'▴'}details.alle[open]{display:flex;flex-direction:column;gap:20px}
+/* Umbau Schritt 3: eigenes Aussehen je Kind */
+.kid-leonie{--f-display:"Familjen Grotesk","Avenir Next",system-ui,sans-serif;--f-body:"Familjen Grotesk","Avenir Next",system-ui,sans-serif;font-family:var(--f-body)}
+body{overflow-x:clip}body:has(.kid-leonie){background-image:none}
+.kidcard{border-top-width:2px;background:var(--accent);border-color:var(--accent);color:var(--card);min-height:190px;justify-content:center}
+.kidcard .name{color:inherit;font-size:2.4rem}.kidcard .muted{color:inherit;opacity:.9}
+.hero{margin:-20px calc(50% - 50vw) 0;width:100vw;position:relative}
+.hero .top{padding-left:max(16px,calc(50vw - 364px));padding-right:max(16px,calc(50vw - 364px))}
+.ride{--sky:#a9dcf5;--far:#7fb4d6;--snow:#fff;--mid:#5da765;--near:#7cc05c;--front:#95d06b;--road:#f7ecd2;--dash:#d9c79c;--t1:#2f7a45;--t2:#24603a;--rink:#0f3157;background:var(--sky);color:var(--rink);overflow:hidden}
+.ride>svg{display:block;width:100%;height:clamp(280px,min(50vw,36vh),430px)}
+.ride .top{position:absolute;inset:18px 0 auto;z-index:1}.ride .btn.ghost{background:#ffffffd9;color:#164a9b;border-color:transparent}
+.stop{position:absolute;transform:translate(-50%,-100%);display:grid;justify-items:center;color:#1c2733}
+.stop b{background:#fff;border-radius:13px;padding:8px 13px;font-family:var(--f-display);font-weight:600;font-size:1.05rem;line-height:1.2;white-space:nowrap}
+.stop i{width:5px;height:28px;background:#fff}.stop.ok b{background:#dff3e6;color:#1f6b42}.stop.now b{background:#f2b51d}.stop svg{width:80px;height:54px;color:var(--rink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ride{--sky:#17294a;--far:#263d63;--snow:#9fb4d4;--mid:#1f4a3c;--near:#28583f;--front:#316848;--road:#8d8671;--dash:#5f5a4a;--t1:#1b3f30;--t2:#143126;--rink:#eaf1fb}}
+:root[data-theme="dark"] .ride{--sky:#17294a;--far:#263d63;--snow:#9fb4d4;--mid:#1f4a3c;--near:#28583f;--front:#316848;--road:#8d8671;--dash:#5f5a4a;--t1:#1b3f30;--t2:#143126;--rink:#eaf1fb}
+.field2{background:#9c2f68;color:#fff;padding-block:24px 28px}.field2 .btn.ghost{color:#fff;border-color:#ffffff99}
+.field2 .plan{max-width:760px;margin:18px auto 0;border:0;border-radius:0;background:none;padding:0 16px}
+.field2 .plan .muted{color:#fbe0ec}.field2 .plan ol{background:#6f1c48;border-radius:18px;padding:4px 18px}.field2 .plan li{border-color:#9c2f68}.field2 .plan li:first-child{border-top:0}
+.field2 .plan li>i{border-color:#c98fae;color:#fbe0ec}.field2 .plan li.now>i{background:#ffc94d;border-color:#ffc94d;color:#1c2733}.field2 .plan li.ok>i{background:#dff3e6;border-color:#dff3e6;color:#1f6b42}
+.field2 .plan .btn{background:#ffc94d;border-color:#ffc94d;color:#1c2733}
+.field2 h1{font-size:clamp(1.9rem,5vw,2.6rem)}
+.wallet .stat{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline}
+.wallet .sit{font-family:var(--f-display);font-size:1.3rem;font-weight:600;color:var(--good)}
+@media (max-width:520px){.stop b{font-size:.9rem;padding:6px 9px}}
 @media (prefers-reduced-motion:no-preference){.bike.fly{transition:left .45s ease-out}}
 </style>
 
@@ -377,10 +401,10 @@ function render(){
 
 function home(app){
   const cards=Object.entries(KIDS).map(([k,K])=>{
-    const n=K.topics.length,d=K.topics.filter(t=>res(k,t.id)).length;
+    const P=(DB.plan||{})[k],heute=P&&P.day===dayNo()?P.items:null,d=heute?heute.filter(x=>x.done).length:0;
     return `<button class="kidcard kid-${k}" data-kid="${k}">
       <span class="name">${K.name}</span><span class="muted">${K.info}</span>
-      <div class="meter" aria-hidden="true"><i style="width:${100*d/n}%"></i></div>
+      <span>${heute&&d===heute.length?'Tagesplan geschafft ✓':d?`Tagesplan: ${d} von ${heute.length} Blöcken`:'Dein Tagesplan wartet'}</span>
       <span>★ ${sterne(k)} Sterne${badgeOf(sterne(k))?' · '+badgeOf(sterne(k))[1]:''}</span></button>`}).join('');
   app.innerHTML=`<div class="top"><h1>Wer lernt heute?</h1></div>
     <p class="muted">Tippe auf deinen Namen. Du übst mit Aufgaben, die immer wieder neu sind und zu dir passen. Für jede richtige Antwort gibt es einen Stern. Es gibt keine Noten.</p>
@@ -393,7 +417,7 @@ function home(app){
 function kidView(app){
   const K=KIDS[S.kid],n=sterne(S.kid),b=badgeOf(n),nb=nextBadge(n);
   const prevB=nb?(b?b[0]:0):0;
-  const wallet=`<div class="wallet"><span class="big">★ ${n} Sterne</span>${b?`<span>Dein Abzeichen: <b>${b[1]}</b></span>`:''}
+  const wallet=`<div class="wallet"><span class="stat"><span class="big">★ ${n} Sterne</span>${sitzt(S.kid)?`<span class="sit">${sitzt(S.kid)===1?'1 Thema sitzt':sitzt(S.kid)+' Themen sitzen'}</span>`:''}</span>${b?`<span>Dein Abzeichen: <b>${b[1]}</b></span>`:''}
     ${nb?`<div class="meter" aria-hidden="true"><i style="width:${Math.round(100*(n-prevB)/(nb[0]-prevB))}%;background:var(--star)"></i></div><span class="muted">Noch ${nb[0]-n} Sterne bis „${nb[1]}“</span>`:'<span class="muted">Du hast alle Abzeichen!</span>'}</div>`;
   const grp={};UEB[S.kid].forEach(t=>(grp[t.grp]=grp[t.grp]||[]).push(t));
   const uebOf=gs=>gs.filter(g=>grp[g]).map(g=>`<div class="section"><span class="fach">${GRP[g]}</span>${grp[g].map(t=>{
@@ -406,9 +430,8 @@ function kidView(app){
     const r=res(S.kid,t.id);
     const right=r?starsHtml(starCount(pct(r))):`<span class="pill open">${t.fragen.length} Aufgaben</span>`;
     return `<button class="topic" data-t="${t.id}"><span class="t"><b>${t.titel}</b><span class="muted">${t.kurz}</span></span>${right}</button>`}).join('')}</div>`).join('');
-  app.innerHTML=`<div class="top"><h1>Hallo ${K.name}!</h1><button class="btn ghost small" id="back">Zurück</button></div>
+  app.innerHTML=`${heroOf(S.kid,`<div class="top"><h1>Hallo ${K.name}!</h1><button class="btn ghost small" id="back">Zurück</button></div>`)}
     ${wallet}
-    ${planCard(S.kid)}
     ${uebOf(['probe'])}
     <button class="topic mixbtn" id="mix"><span class="t"><b>🎲 Mix-Runde</b><span class="muted">10 Aufgaben aus verschiedenen Fächern und Themen. Was dir noch schwerfällt, kommt öfter dran.</span></span><span class="pill open">Mix</span></button>
     <details class="alle"${S.alle?' open':''}><summary>Alle Themen (${UEB[S.kid].length})</summary><p class="muted">Eine Runde hat ${SESSION} Aufgaben. Wenn du dreimal hintereinander richtig liegst, geht es eine Stufe höher.</p>${uebOf(['ferien','akt','emp','sa','fit','neu','later'])}</details>
@@ -851,7 +874,7 @@ const UEB={
   {id:'u-physik',gen:'physik',fach:'Physik',titel:'Physik-Formeln',kurz:'Geschwindigkeit, Dichte, Hebel, Strom',grp:'neu',check:null}
  ]};
 const GRP={emp:'Für dich empfohlen',fit:'Fit halten',neu:'Vorschau: neue Themen mit Tipps'};
-const BADGES=[[20,'Bronze-Stern'],[50,'Silber-Stern'],[100,'Gold-Stern'],[200,'Lern-Profi'],[400,'Lern-Champion']];
+const BADGES=[[20,'Bronze-Stern'],[50,'Silber-Stern'],[100,'Gold-Stern'],[200,'Lern-Profi'],[400,'Lern-Champion'],[600,'Komet'],[800,'Planet'],[1000,'Sonne'],[1500,'Galaxie'],[2500,'Universum']];
 const SESSION=10,BLOCK=5;
 const rlen=()=>S.len||SESSION;
 
@@ -3720,6 +3743,19 @@ function planCard(kid){const P=planOf(kid),i=P.items.findIndex(x=>!x.done),n=P.i
 function startPlan(){const kid=S.kid,x=planOf(kid).items.find(x=>!x.done);if(!x)return go({view:'kid',kid});
  S={view:'ueben',kid,plan:true,len:BLOCK,tid:x.tid,n:0,right:0,stars:0,startStars:sterne(kid),lvlStart:ust(kid,x.tid).lvl,errs:[]};newTask();render();window.scrollTo(0,0)}
 function planDoneBtns(){const i=planOf(S.kid).items.findIndex(x=>!x.done);return i<0?'<button class="btn" id="planhome">Zur Übersicht</button>':`<button class="btn" id="plannext">Weiter mit Block ${i+1}</button><button class="btn ghost" id="planhome">Pause</button>`}
+
+/* ================= Umbau Schritt 3 (23.12.2026): Marvins Radstrecke, Leonies Tagesplan ================= */
+/* Ein Thema sitzt, wenn es auf Stufe 3 ist und zuletzt mindestens 80 % gleich richtig waren */
+function sitzt(kid){return UEB[kid].filter(t=>{const u=peekU(kid,t.id);return u&&u.total>=5&&u.lvl===3&&uPct(u)>=80}).length}
+function heroOf(kid,top){if(kid!=='marvin')return `<div class="hero field2">${top}${planCard(kid)}</div>`;
+ const P=planOf(kid),i=P.items.findIndex(x=>!x.done),pos=[[17,72],[47,60],[87,80]];
+ return `<div class="hero ride">${top}<svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 330 90 262 150 292 260 196 330 262 420 214 520 300 640 206 730 268 820 220 1000 318V600H0Z" fill="var(--far)"/><path d="M260 196 292 226 268 236 246 224 232 230ZM640 206 672 232 650 240 628 228 612 236Z" fill="var(--snow)"/>
+  <path d="M0 372Q180 300 380 360T760 340 1000 372V600H0Z" fill="var(--mid)"/><path d="M0 442Q240 376 500 430T1000 416V600H0Z" fill="var(--near)"/>
+  <path d="M-20 536Q90 420 220 440T470 368 700 452 1020 400" fill="none" stroke="var(--road)" stroke-width="40"/><path d="M-20 536Q90 420 220 440T470 368 700 452 1020 400" fill="none" stroke="var(--dash)" stroke-width="3" stroke-dasharray="18 16"/>
+  <path d="M330 470l24-66 24 66zM366 484l20-56 20 56zM600 540l22-60 22 60z" fill="var(--t1)"/><path d="M354 404l24 66h-24zM386 428l20 56h-20zM622 480l22 60h-22z" fill="var(--t2)"/>
+  <path d="M0 520Q300 470 560 540T1000 520V600H0Z" fill="var(--front)"/></svg>
+  ${P.items.map((x,k)=>`<div class="stop ${x.done?'ok':k===i?'now':''}" aria-hidden="true" style="left:${pos[k][0]}%;top:${pos[k][1]}%">${k===i||i<0&&k===P.items.length-1?BIKE_SVG:''}<b>${UEB[kid].find(t=>t.id===x.tid).fach}${x.done?' ✓':''}</b><i></i></div>`).join('')}</div>${planCard(kid)}`}
 
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
