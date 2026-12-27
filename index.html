@@ -3757,6 +3757,27 @@ function heroOf(kid,top){if(kid!=='marvin')return `<div class="hero field2">${to
   <path d="M0 520Q300 470 560 540T1000 520V600H0Z" fill="var(--front)"/></svg>
   ${P.items.map((x,k)=>`<div class="stop ${x.done?'ok':k===i?'now':''}" aria-hidden="true" style="left:${pos[k][0]}%;top:${pos[k][1]}%">${k===i||i<0&&k===P.items.length-1?BIKE_SVG:''}<b>${UEB[kid].find(t=>t.id===x.tid).fach}${x.done?' ✓':''}</b><i></i></div>`).join('')}</div>${planCard(kid)}`}
 
+/* ---------- Wochenauswertung 27.12.: Vorsilben mit Alltagsbeispielen (Leonie) ---------- */
+const VS=[['Kilo','k','10³','1 000','1 km = 1 000 m, 1 kg = 1 000 g'],['Mega','M','10⁶','1 000 000','1 Megabyte = 1 000 000 Byte'],['Hekto','h','10²','100','1 Hektoliter = 100 Liter, 1 Hektar = 100 Ar'],
+ ['Dezi','d','10⁻¹','0,1','1 dm = 0,1 m (10 dm sind 1 m)'],['Zenti','c','10⁻²','0,01','1 cm = 0,01 m (100 cm sind 1 m)'],['Milli','m','10⁻³','0,001','1 mm = 0,001 m (1 000 mm sind 1 m)'],
+ ['Mikro','µ','10⁻⁶','0,000 001','1 µm = 0,000 001 m'],['Nano','n','10⁻⁹','0,000 000 001','1 nm = 0,000 000 001 m']];
+const VS_TIP='Groß: Kilo 10³, Mega 10⁶ (Hekto 10²). Klein, mit Minus: Dezi 10⁻¹, Zenti 10⁻², Milli 10⁻³, Mikro 10⁻⁶, Nano 10⁻⁹. Denk an km, cm, mm!';
+Object.assign(GEN,{
+ vorsilben(l){const r=Math.random(),v=fresh(VS),oth=shuffle(VS.filter(x=>x!==v));
+  if(l===1){
+   if(r<.5){const easy=VS.filter(x=>['Kilo','Zenti','Milli','Dezi'].includes(x[0])),e=pick(easy),u={Kilo:'km',Zenti:'cm',Milli:'mm',Dezi:'dm'}[e[0]];
+    return {kind:'mc',q:`Wie viel Meter ist 1 ${u}?`,opts:[`${e[3]} m`,...shuffle(easy.filter(x=>x!==e)).map(x=>`${x[3]} m`)],tip:'1 km ist lang, 1 mm ist winzig. Wird es mehr oder weniger als 1 m?',erk:`${e[4]}. Also 1 ${u} = <b>${e[3]} m</b> = 10${e[2].slice(2)} m.`};}
+   return {kind:'mc',q:`Ist „${v[0]}“ größer oder kleiner als 1?`,opts:[v[2].includes('⁻')?'kleiner als 1 (Hochzahl mit Minus)':'größer als 1 (Hochzahl ohne Minus)',v[2].includes('⁻')?'größer als 1 (Hochzahl ohne Minus)':'kleiner als 1 (Hochzahl mit Minus)'],
+    tip:VS_TIP,erk:`${v[0]} = ${v[2]} = ${v[3]}. Beispiel: ${v[4]}.`};}
+  if(l===2){if(r<.6)return {kind:'mc',q:`Welche Zehnerpotenz gehört zur Vorsilbe „${v[0]}“?`,opts:[v[2],...oth.slice(0,3).map(x=>x[2])],tip:VS_TIP,erk:`${v[0]} = <b>${v[2]}</b>. Beispiel: ${v[4]}.`};
+   return {kind:'mc',q:`Welche Vorsilbe steht für ${v[2]}?`,opts:[v[0],...oth.slice(0,3).map(x=>x[0])],tip:VS_TIP,erk:`${v[2]} = <b>${v[0]}</b> (${v[4]}).`};}
+  if(r<.5)return {kind:'mc',q:`Welche Zehnerpotenz gehört zur Vorsilbe „${v[0]}“?`,opts:[v[2],v[2].includes('⁻')?v[2].replace('⁻',''):'10⁻'+v[2].slice(2),...oth.filter(x=>x[2]!==v[2]).slice(0,2).map(x=>x[2])].filter((x,i,a)=>a.indexOf(x)===i),tip:VS_TIP,erk:`${v[0]} = <b>${v[2]}</b>. Beispiel: ${v[4]}.`};
+  const e=pick([['k','m',1000],['c','m',0.01],['m','m',0.001],['d','m',0.1],['k','g',1000],['m','g',0.001]]),n=ri(2,9);
+  return {kind:'num',q:`Schreibe ohne Vorsilbe: ${n} ${e[0]}${e[1]} = ? ${e[1]}`,unit:e[1],a:r6(n*e[2]),tip:VS_TIP,erk:`${n} ${e[0]}${e[1]} = ${n} · ${zahl(e[2])} ${e[1]} = <b>${zahl(r6(n*e[2]))} ${e[1]}</b>`};
+ }
+});
+UEB.leonie.unshift({id:'u-vorsilben',gen:'vorsilben',fach:'Mathe',titel:'Vorsilben: Kilo, Zenti, Milli …',kurz:'mit km, cm, mm merken: groß ohne Minus, klein mit Minus',grp:'ferien',check:null});
+for(const [k,id] of [['leonie','u-passerk'],['leonie','u-negq'],['marvin','u-gross']]){const t=UEB[k].find(x=>x.id===id);if(t)t.grp='ferien';}
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
