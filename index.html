@@ -3778,6 +3778,273 @@ Object.assign(GEN,{
 });
 UEB.leonie.unshift({id:'u-vorsilben',gen:'vorsilben',fach:'Mathe',titel:'Vorsilben: Kilo, Zenti, Milli …',kurz:'mit km, cm, mm merken: groß ohne Minus, klein mit Minus',grp:'ferien',check:null});
 for(const [k,id] of [['leonie','u-passerk'],['leonie','u-negq'],['marvin','u-gross']]){const t=UEB[k].find(x=>x.id===id);if(t)t.grp='ferien';}
+/* ---------- Leonie Ernährung und Gesundheit: Probe Mi 13.01.2027 (Heft 8e + Wiederholung 7. Klasse) ---------- */
+/* Fachlich unsichere Stellen der Arbeitsblätter werden bewusst nicht abgefragt: Niederschlag (250–300 mm vs. 1500–2000 mm), Reifezeit „zwei Monate“,
+   „zweitwichtigstes Welthandelsprodukt nach Erdöl“, „Arabica dreimal mehr als Robusta“, Rösttemperatur, Tabak/Genussmittel beim LFGB. */
+function egMc([q,ok,w,erk],tip){return {kind:'mc',q,opts:[ok,...w],tip,erk:erk||`Richtig: <b>${esc(ok)}</b>.`}}
+function egTf([s,ok,fix],tip,title){return {kind:'mc',q:`${title}: Richtig oder falsch? „${s}“`,opts:ok?['richtig','falsch']:['falsch','richtig'],tip,erk:ok?`Die Aussage ist <b>richtig</b>.`:`Die Aussage ist <b>falsch</b>. Richtig ist: ${esc(fix)}`}}
+function egSort([item,ok],cats,q,tip){return {kind:'mc',q:q.replace('#',item),opts:[ok,...cats.filter(c=>c!==ok)],tip,erk:`„${esc(item)}“ gehört zu <b>${esc(ok)}</b>.`}}
+function egOrder(q,steps,tip,extra){return {kind:'tiles',q,tiles:[...steps,...(extra||[])],a:[steps.join(' ')],tip,erk:`Richtige Reihenfolge: <b>${steps.map(esc).join(' → ')}</b>`}}
+
+/* ---- 1. Kaffee: Stationen 1–7 ---- */
+const EGK_TIP='Fair Trade: Mindestpreis, Aufschlag für Schulen, keine Kinderarbeit. Kaffee = Genussmittel (Koffein). Kaffeegürtel um den Äquator. Arabica: oval, mild, weniger Koffein. Robusta: rund, kräftig, fast doppelt so viel Koffein.';
+const EGK_A=[
+ ['Welches ist das wichtigste Fair-Trade-Produkt?','Kaffee',['Bananen','Rosen','Fußbälle']],
+ ['Wo werden fair gehandelte Produkte zum Beispiel verkauft?','in Weltläden, im Naturkosthandel und in Lebensmittelläden',['nur im Internet','nur direkt beim Bauern im Anbauland','nur in Apotheken']],
+ ['Welche Organisation vergibt in Deutschland das Fair-Trade-Siegel?','TransFair (heute Fairtrade Deutschland)',['Stiftung Warentest','das Gesundheitsamt','die Lebensmittelkontrolle']],
+ ['Warum sind Kleinbauern auf dem Weltmarkt benachteiligt?','Ihre Mengen sind zu klein, um direkt mit Importeuren zu verhandeln. Sie sind von Zwischenhändlern abhängig.',['Sie bauen schlechteren Kaffee an.','Sie dürfen nicht exportieren.','Sie verlangen zu hohe Preise.']],
+ ['Was erhalten Kleinbauern im Fairen Handel?','einen garantierten Mindestpreis und einen Fair-Trade-Aufschlag',['den Kaffee kostenlos geröstet','einen Lohn vom Staat Deutschland','gar nichts, sie spenden den Kaffee']],
+ ['Wofür wird der Fair-Trade-Aufschlag verwendet?','für soziale Einrichtungen (z. B. Schulen) und neue Maschinen',['für Werbung in Deutschland','für den Gewinn der Supermärkte','für Zwischenhändler']],
+ ['Warum schließen sich Kleinbauern zu Kooperativen zusammen?','Gemeinsam können sie direkt mit Importeuren verhandeln und sich z. B. einen LKW leisten.',['Damit sie weniger arbeiten müssen','Weil es das Gesetz in Deutschland verlangt','Damit der Kaffee billiger wird']],
+ ['Was verbietet der Faire Handel?','Kinderarbeit',['ökologischen Anbau','Kooperativen','den Export nach Europa']],
+ ['Was bedeutete „Nachhaltigkeit“ ursprünglich, vor über 300 Jahren?','Im Wald nur so viele Bäume fällen, wie wieder nachwachsen können',['Möglichst viel Holz auf einmal verkaufen','Nur Bio-Lebensmittel essen','Keine Bäume mehr fällen']],
+ ['Wie heißen die drei Dimensionen der Nachhaltigkeit?','Wirtschaft (Ökonomie), Umwelt (Ökologie), Soziale Gerechtigkeit',['Preis, Geschmack, Aussehen','Anbau, Ernte, Röstung','Eiweiß, Fett, Kohlenhydrate']],
+ ['Was sind Genussmittel?','Lebensmittel, die wegen des guten Geschmacks und ihrer anregenden Wirkung konsumiert werden und kaum Nährwert haben',['Lebensmittel mit besonders vielen Nährstoffen','Medikamente aus der Apotheke','alle Getränke']],
+ ['Worauf wirken Genussmittel anregend?','auf das Zentralnervensystem und den Kreislauf',['auf die Haut und die Haare','auf die Verdauung von Fett','nur auf die Muskeln']],
+ ['Welches Genussmittel ist die Ausnahme, weil es einen sehr hohen Energiewert hat?','Alkohol',['Kaffee','Tee','Kakao']],
+ ['Welches ist kein typisches Genussmittel laut Arbeitsblatt?','Vollkornbrot',['Tee','koffeinhaltige Limonade','Kakao']],
+ ['Was ist Koffein chemisch gesehen?','ein Alkaloid (stickstoffhaltige, organische Verbindung)',['ein Vitamin','ein Zucker','ein Fett']],
+ ['Warum gilt Koffein als „Muntermacher“?','Es vertreibt die Müdigkeit und erhöht kurzfristig die Leistungsfähigkeit.',['Es liefert viel Energie wie Zucker.','Es macht satt.','Es senkt den Blutdruck.']],
+ ['Was kann bei zu viel Koffein passieren?','Zittern, Herzklopfen, Schlafstörungen',['bessere Konzentration für mehrere Tage','niedriger Blutdruck','Hunger auf Süßes']],
+ ['Was kann übermäßiger und dauernder Kaffeekonsum auslösen?','eine Abhängigkeit',['eine Allergie gegen Milch','Vitaminmangel','Sonnenbrand']],
+ ['Woher stammt die Kaffeepflanze ursprünglich?','aus den Hochländern Äthiopiens',['aus Brasilien','aus Arabien','aus Italien']],
+ ['Wo wird Kaffee heute hauptsächlich angebaut?','in einem Gürtel rund um den Äquator („Kaffeegürtel“)',['am Nordpol','nur in Europa','in Wüstengebieten']],
+ ['Welches Land exportiert am meisten Kaffee?','Brasilien',['Vietnam','Kolumbien','Äthiopien']],
+ ['Welches Land ist auf Platz 2 der Kaffee-Exporteure (Grafik 2014)?','Vietnam',['Kolumbien','Indien','Mexiko']],
+ ['Welches Land ist auf Platz 3 der Kaffee-Exporteure (Grafik 2014)?','Kolumbien',['Indonesien','Honduras','Peru']],
+ ['Welches Klima braucht der Kaffeebaum?','heiß und feucht, etwa 18–22 °C',['kalt und trocken, etwa 0–5 °C','heiß und trocken wie in der Wüste','egal, er wächst überall']],
+ ['Was verträgt die Kaffeepflanze überhaupt nicht?','Frost',['Regen','Sonne','Wind']],
+ ['Wie heißen die beiden wichtigsten Kaffeesorten?','Arabica und Robusta',['Espresso und Cappuccino','Latte und Mocca','Brasil und Kenia']],
+ ['Woher stammen die Arabica-Bohnen?','aus Äthiopien (nicht aus Arabien)',['aus Arabien','aus Brasilien','aus Indonesien']],
+ ['Welche Kaffeesorte macht etwa zwei Drittel der Weltproduktion aus?','Arabica',['Robusta','Liberica','Fair Trade']],
+ ['Welche Bohne hat fast doppelt so viel Koffein?','Robusta (2,0–2,5 %)',['Arabica (0,8–1,3 %)','beide gleich viel','keine, Kaffee hat kein Koffein']],
+ ['Wie sieht die Arabica-Bohne aus und wie schmeckt sie?','ovaler, mehr Fett, sehr aromatisch',['rundlicher, kleiner, hart und kräftig','grün und bitter','rot und süß']],
+ ['Wie sieht die Robusta-Bohne aus und wie schmeckt sie?','rundlicher und kleiner, weniger aromatisch, hart und kräftig',['ovaler, mehr Fett, sehr aromatisch','lang und dünn, süß','sie hat keinen Geschmack']],
+ ['Woher stammt die Robusta-Bohne ursprünglich?','Afrika',['Südamerika','Asien','Europa']],
+ ['Welche Farbe haben reife Kaffeekirschen?','leuchtend rot',['grün','schwarz','gelb']],
+ ['Wie viele Samen (Kaffeebohnen) enthält eine Kaffeekirsche in der Regel?','zwei',['eine','zehn','keine']],
+ ['Warum werden Kaffeebäume regelmäßig zurückgeschnitten?','damit sie buschartig bleiben (man spricht auch vom Kaffeestrauch)',['damit sie keine Blüten bekommen','damit sie schneller sterben','damit sie höher wachsen']],
+ ['Zu welcher Pflanzenfamilie gehört die Kaffeepflanze?','Rubiaceen (Rötegewächse)',['Rosengewächse','Gräser','Nachtschattengewächse']]];
+const EGK_B=[
+ ['Welche Kaffeekirschen werden geerntet?','nur die kräftig roten, reifen Früchte, meist von Hand',['alle Kirschen auf einmal, auch grüne','nur die schwarzen, überreifen','nur die grünen, unreifen']],
+ ['Warum dürfen grüne oder schwarze Kirschen nicht geerntet werden?','Sonst wird der Geschmack des Kaffees beeinträchtigt.',['Weil sie giftig sind','Weil sie zu schwer sind','Weil sie kein Koffein haben']],
+ ['Wie heißt das rote Fruchtfleisch der Kaffeekirsche?','Pulpe',['Pulver','Schale','Bohne']],
+ ['Was passiert beim Fermentieren der Kaffeebohnen?','Es findet ein Gärungsprozess statt.',['Die Bohnen werden geröstet.','Die Bohnen werden gemahlen.','Die Bohnen werden eingefroren.']],
+ ['Wie werden die rohen Bohnen getrocknet?','auf großen Flächen ausgebreitet und mehrmals täglich mit Rechen durchgelüftet',['im Backofen','in der Mikrowelle','in Plastiktüten in der Sonne']],
+ ['Wie werden die Bohnen nach dem Trocknen sortiert?','von Hand nach Größe und Form',['nach dem Preis','nach dem Koffeingehalt im Labor','gar nicht']],
+ ['Worin wird Rohkaffee verschickt?','in luftdurchlässigen Jutesäcken',['in luftdichten Plastikdosen','in Glasflaschen','lose im Container']],
+ ['Welche Farbe hat Rohkaffee vor dem Rösten?','mattgrün',['dunkelbraun','schwarz','rot']],
+ ['Wie schmeckt Rohkaffee?','Er ist geschmacklos.',['sehr aromatisch','süß','salzig']],
+ ['Wo wird der Kaffee meistens geröstet?','in dem Land, in dem er auch getrunken wird (Konsumentenland)',['direkt auf der Plantage','auf dem Schiff','gar nicht']],
+ ['Wie wird Kaffee geröstet?','trocken und fettfrei in einer beweglichen Trommel',['in Öl frittiert','in Wasser gekocht','in der Sonne getrocknet']],
+ ['Was bestimmt den Geschmack beim Rösten?','Dauer des Röstens, Höhe der Energiezufuhr und die erreichte Endtemperatur',['nur die Farbe des Sacks','das Gewicht der Bohnen','die Uhrzeit']],
+ ['Wer seinen Kaffee selbst mahlen kann, sollte …','ganze Bohnen kaufen und erst direkt vor der Zubereitung mahlen',['alles auf einmal mahlen und offen lagern','gemahlenen Kaffee im Gewürzregal lagern','die Bohnen vorher waschen']],
+ ['Was sind die größten Feinde des Kaffeearomas?','Sauerstoff, Licht und Wärme',['Kälte, Dunkelheit, Trockenheit','Zucker und Milch','Glas und Porzellan']],
+ ['Warum soll offener Kaffee nicht neben stark riechenden Lebensmitteln stehen?','Kaffee nimmt schnell andere Aromen auf.',['Kaffee gibt Gift ab.','Kaffee wird dann sofort schimmelig.','Das ist erlaubt, es passiert nichts.']],
+ ['Welche Dose eignet sich für Kaffee?','saubere, luft- und feuchtigkeitsdicht verschließbare Dose aus Glas, Porzellan oder Metall',['Plastikdose','offene Schale','Papiertüte ohne Verschluss']],
+ ['Warum sind Plastikbehälter für Kaffee ungeeignet?','Plastik hat einen Eigengeruch.',['Plastik ist zu schwer.','Plastik lässt zu viel Licht durch.','Plastik ist zu teuer.']],
+ ['Wie lange behält Kaffee im Kühlschrank sein Aroma?','etwa zwei Wochen',['zwei Tage','zwei Jahre','für immer']],
+ ['Wie lange behält Kaffee im Gefrierschrank sein Aroma?','etwa dreimal so lange wie im Kühlschrank (ca. 6 Wochen)',['genauso lange wie im Kühlschrank','nur einen Tag','gar nicht']],
+ ['Was gilt für aufgetauten Kaffee?','Nicht wieder einfrieren.',['Sofort wieder einfrieren.','In der Sonne lagern.','Mit Wasser abspülen.']]];
+const EGK_N=[['Saisonale Ware kaufen, z. B. keine Erdbeeren im Winter','Wirtschaft (Ökonomie)'],['Regionale Ware kaufen, z. B. Blaukraut statt Spargel aus Chile','Wirtschaft (Ökonomie)'],
+ ['Klimaschutz','Umwelt (Ökologie)'],['Sparsamer Umgang mit Ressourcen','Umwelt (Ökologie)'],['Artenvielfalt','Umwelt (Ökologie)'],['Ökologischer Anbau','Umwelt (Ökologie)'],
+ ['Bessere Bildung und Ausbildung','Soziale Gerechtigkeit'],['Bekämpfung der Armut','Soziale Gerechtigkeit'],['Wohlstand für alle Mitglieder der Erde','Soziale Gerechtigkeit']];
+const EGK_NC=['Wirtschaft (Ökonomie)','Umwelt (Ökologie)','Soziale Gerechtigkeit'];
+const EGK_STEPS=['Ernten','Fruchtfleisch entfernen','Fermentieren','Trocknen','Sortieren','Versenden','Rösten'];
+const EGK_EXP=['Brasilien','Vietnam','Kolumbien','Indonesien','Indien','Honduras'];
+
+/* ---- 2. Lebensmittelrecht: LFGB, Kennzeichnung, MHD, Kühlkette ---- */
+const EGL_TIP='LFGB: Schutz der Gesundheit und Schutz vor Täuschung, dazu sachgerechte Information und Lebensmittelüberwachung. MHD = mindestens haltbar bis. Verbrauchsdatum = bis dahin verbrauchen (Hackfleisch, Geflügel). Kühlkette: nie unterbrechen!';
+const EGL_A=[
+ ['Wofür steht LFGB?','Lebensmittel- und Futtermittelgesetzbuch',['Lebensmittel-Fett-Grenzwert-Buch','Landes-Frische-Garantie-Behörde','Lebensmittel-Farbstoff-Gesetz-Bayern']],
+ ['Welches sind die zwei Hauptziele des LFGB?','Schutz der menschlichen Gesundheit und Schutz vor Täuschung',['niedrige Preise und schöne Verpackungen','mehr Werbung und mehr Export','Schutz der Tiere und der Pflanzen']],
+ ['Zu welchem Ziel des LFGB gehören „schadstofffreie Lebensmittel“?','Schutz der menschlichen Gesundheit',['Schutz vor Täuschung','Lebensmittelüberwachung','sachgerechte Information']],
+ ['Zu welchem Ziel des LFGB gehört das Verbot von „Mogelpackungen“?','Schutz vor Täuschung',['Schutz der menschlichen Gesundheit','Lebensmittelüberwachung','Kühlkette']],
+ ['Welche zwei weiteren Ziele ergeben sich aus dem LFGB?','sachgerechte Information der Verbraucher und Lebensmittelüberwachung',['Werbung und Verkauf','Rezepte und Kochkurse','Anbau und Ernte']],
+ ['Wer führt die Lebensmittelüberwachung durch?','die amtliche Lebensmittelkontrolle',['die Supermärkte selbst','die Verbraucher','die Polizei']],
+ ['Was überprüft die amtliche Lebensmittelkontrolle zum Beispiel?','lebensmittelverarbeitende Betriebe, Gastronomie, Kantinen und Lebensmittelgeschäfte',['nur Privathaushalte','nur Bauernhöfe im Ausland','nur Schulranzen']],
+ ['Was gehört zur Hygiene des Personals?','Haarschutz, Kleidung und die Bescheinigung des Gesundheitsamtes',['die Farbe der Schürze','die Frisur im Urlaub','das Gehalt']],
+ ['Was überprüft die Kontrolle bei der Hygiene der Lebensmittel?','die Lagerung, den Lebensmitteltransport und die Unbedenklichkeit (z. B. kein Schädlingsbefall)',['nur den Preis','nur den Geschmack','nur die Verpackungsfarbe']],
+ ['Welche Lebensmittel unterliegen der Lebensmittelinformationsverordnung?','Lebensmittel in Fertigverpackungen',['nur lose Lebensmittel','nur Getränke','nur Lebensmittel aus dem Ausland']],
+ ['Was muss im Zutatenverzeichnis stehen?','alle Zutaten (auch Zusatzstoffe) in absteigender Reihenfolge ihres Gewichtsanteils',['nur die wichtigste Zutat','die Zutaten alphabetisch','die Zutaten nach Farbe']],
+ ['Im Zutatenverzeichnis steht „Zucker“ an erster Stelle. Was bedeutet das?','Von Zucker ist am meisten drin.',['Von Zucker ist am wenigsten drin.','Zucker ist die teuerste Zutat.','Das hat keine Bedeutung.']],
+ ['Was ist die Mengenangabe?','genaue Angabe zu Gewicht, Volumen oder Stückzahl',['der Preis pro Packung','die Zahl der Zutaten','die Anzahl der Kalorien']],
+ ['Was ist die Verkehrsbezeichnung?','die Beschreibung des Inhalts. Fantasienamen sind nicht erlaubt',['die Angabe, wie das Produkt transportiert wurde','das Logo der Firma','die Straße des Herstellers']],
+ ['Was steht bei der Herstellerangabe?','Name und Anschrift des Herstellers, Verpackers oder eines in der EU niedergelassenen Verkäufers',['die Telefonnummer des Kunden','das Herstellungsdatum','der Name des Lkw-Fahrers']],
+ ['Was gibt das Mindesthaltbarkeitsdatum (MHD) an?','bis wann ein Lebensmittel bei richtiger Lagerung mindestens einwandfrei ist',['ab wann das Lebensmittel giftig ist','wann es hergestellt wurde','bis wann man es verkaufen muss']],
+ ['Das MHD ist abgelaufen. Was tust du?','Prüfen: anschauen, riechen, schmecken. Ist es in Ordnung, kann man es noch essen.',['Sofort wegwerfen, es ist verdorben.','Einfrieren ist Pflicht.','Zurück in den Laden bringen.']],
+ ['Bei welchen Lebensmitteln steht ein Verbrauchsdatum?','bei leicht verderblichen, z. B. Hackfleisch und Geflügel',['bei Zucker und Salz','bei Kaugummi','bei Nudeln']],
+ ['Warum soll man nach dem Verbrauchsdatum das Produkt nicht mehr essen?','Es kann verdorben sein und der Gesundheit schaden.',['Es schmeckt nur etwas anders.','Es ist dann zu teuer.','Das ist nur eine Empfehlung.']],
+ ['Welches Lebensmittel braucht kein MHD?','Salz',['Joghurt','Nudeln','Tiefkühlpizza']],
+ ['Welches Lebensmittel braucht kein MHD?','frisches, ungeschältes Obst und Gemüse',['Milch','Wurst in der Packung','Käse in der Packung']],
+ ['Welches Lebensmittel braucht kein MHD?','Backwaren, die normalerweise innerhalb von 24 Stunden gegessen werden',['Dosensuppe','Müsli','Tiefkühlgemüse']],
+ ['Wofür ist der Grundpreis gut?','Er zeigt den Preis pro Mengeneinheit (z. B. pro kg) und macht Preise vergleichbar.',['Er zeigt den Preis der ganzen Packung.','Er zeigt, was der Bauer bekommt.','Er zeigt den Preis ohne Steuern.']],
+ ['Muss der Preis auf dem Etikett stehen?','Nein, er kann auch am Regal angebracht sein.',['Ja, immer auf dem Etikett.','Nein, der Preis muss nirgends stehen.','Nur bei Obst.']],
+ ['Worauf beziehen sich die Nährwertangaben auf der Packung?','auf 100 g bzw. 100 ml',['auf die ganze Packung','auf 1 kg','auf eine Portion von 1 g']],
+ ['Was ist eine Zusatzinformation auf dem Etikett?','Allergenkennzeichnung',['Lieblingsrezept des Herstellers','Name des Verkäufers an der Kasse','Wetterbericht']]];
+const EGL_BG=[['Kosmetika',true],['Spielwaren',true],['Ess- und Trinkgeschirr',true],['Reinigungsmittel',true],['Waschmittel',true],['Scherzartikel',true],
+ ['Arzneimittel',false],['Zimmerpflanzen',false],['Schulbedarf',false],['Möbel',false]];
+const EGL_KK=[['Erzeuger/Anbauer','Ernte auf dem Feld, Transport zur Fabrik'],['Verarbeitungsbetrieb','Vorbereiten, Verpacken, Schockgefrieren bei −40 °C'],['Großhandel','Anlieferung im Tiefkühltransporter, Lagerung bis −30 °C'],
+ ['Einzelhandel','Kühlwagen, Tiefkühltruhe bei −18 °C, in der Kühltasche zur Kasse'],['Privathaushalt','Transport in der Kühltasche, Gefrierschrank bei −18 °C']];
+
+/* ---- 3. Teiglockerung ---- */
+const EGT_TIP='Biologisch: Hefe und Sauerteig (Lebewesen). Chemisch: Backpulver (Natron + Säure), Hirschhornsalz (Ammoniumhydrogencarbonat), Pottasche (Kaliumcarbonat). Alle bilden Gase, vor allem Kohlenstoffdioxid.';
+const EGT_A=[
+ ['Welche Lockerungsmittel sind biologisch?','Hefe und Sauerteig',['Backpulver und Natron','Hirschhornsalz und Pottasche','Eischnee und Luft']],
+ ['Welche Lockerungsmittel sind chemisch?','Backpulver, Hirschhornsalz, Pottasche',['Hefe und Sauerteig','Milchsäurebakterien','Mehl und Zucker']],
+ ['Welches Gas lockert bei allen Lockerungsmitteln den Teig?','Kohlenstoffdioxid',['Sauerstoff','Stickstoff','Helium']],
+ ['Welche Temperatur sollte beim Gehen von Hefeteig nicht überschritten werden?','45 °C',['15 °C','100 °C','180 °C']],
+ ['Was passiert ohne genug Flüssigkeit im Hefeteig?','Die Hefen vermehren sich nicht.',['Der Teig wird zu flüssig.','Die Hefen sterben sofort an der Luft.','Nichts, Hefe braucht kein Wasser.']],
+ ['Was brauchen Hefen zum Wachsen?','Zucker, Flüssigkeit, Wärme, Sauerstoff und Zeit',['Salz und Kälte','nur Mehl','Essig und Licht']],
+ ['Warum soll Hefeteig nicht in einer luftdicht verschlossenen Schüssel gehen?','Hefen brauchen Sauerstoff und Zeit, um sich zu vermehren.',['Sonst wird er zu trocken.','Sonst platzt die Schüssel.','Sonst wird er zu süß.']],
+ ['Wie schmeckt Sauerteiggebäck?','leicht säuerlich',['sehr süß','salzig','bitter']],
+ ['Wofür wird Sauerteig meist verwendet?','für herzhaftes Gebäck, z. B. Brot',['für Sahnetorten','für Muffins','für Lebkuchen']],
+ ['Was enthält Sauerteig?','Milchsäurebakterien und Hefen',['Natron und Säure','Ammoniak','Kaliumcarbonat']],
+ ['Was ist in Backpulver enthalten?','Natron (Natriumhydrogencarbonat) und eine Säure (meist Phosphat)',['Ammoniumhydrogencarbonat','Kaliumcarbonat','Hefe']],
+ ['Was ist Hirschhornsalz chemisch?','Ammoniumhydrogencarbonat',['Kaliumcarbonat','Natriumchlorid','Natron und Säure']],
+ ['Was ist Pottasche chemisch?','Kaliumcarbonat',['Ammoniumhydrogencarbonat','Natriumhydrogencarbonat','Milchsäure']],
+ ['Wann beginnt Backpulver zu arbeiten?','bei Feuchtigkeit und Wärme',['nur im Kühlschrank','nur bei Licht','sofort in der trockenen Packung']],
+ ['Wann soll Backpulver in den Teig?','erst am Ende, mit dem Mehl vermischt',['ganz am Anfang in die warme Milch','nach dem Backen','gar nicht mischen, nur obendrauf streuen']],
+ ['Welche Gase entstehen bei Hirschhornsalz durch Hitze?','Ammoniak, Kohlenstoffdioxid und Wasserdampf',['nur Sauerstoff','Stickstoff und Helium','nur Kohlenstoffdioxid']],
+ ['Wodurch wird Pottasche aktiv?','durch Säure und Hitze',['durch Kälte','durch Licht','durch Salz']],
+ ['Für welches Gebäck eignen sich Hirschhornsalz und Pottasche?','für Flachgebäck (z. B. Lebkuchen)',['für hohe Kuchen wie Gugelhupf','für Brot','für Pizza-Hefeteig']],
+ ['Was gilt für alle chemischen Backtriebmittel?','genau dosieren und trocken lagern',['im Kühlschrank feucht lagern','möglichst viel nehmen','vorher in Wasser auflösen und stehen lassen']],
+ ['Typische Rezepte mit Backpulver?','Sandkuchen, Muffins, Waffelteig',['Lebkuchen, Printen','Brot, Brötchen','Spekulatius, Honigkuchen']],
+ ['Typische Rezepte mit Hirschhornsalz?','Lebkuchen, Honigkuchen, Spekulatius',['Muffins, Waffeln','Sauerteigbrot','Pizza']],
+ ['Typische Rezepte mit Pottasche?','Lebkuchen, Honigkuchen, Printen',['Sandkuchen, Muffins','Hefezopf','Brötchen']]];
+const EGT_M=[['Verzehre Gebäck aus Hefeteig …','am besten frisch.'],['Muss Hefegebäck aufbewahrt werden, …','kann man es gut einfrieren.'],['Hefegebäck ist nach einem Tag …','zäh und elastisch.'],
+ ['Brote aus Sauerteig …','sind einige Tage gut zu verzehren.'],['Lagere übrig gebliebenes Hefegebäck …','in einer luftdichten Dose.'],['Lagere Brot aus Sauerteig …','in einem Brotkasten.'],
+ ['Hefegebäck sollte …','schnell verzehrt werden.'],['Sauerteigbrote sollten nicht …','in einer Plastiktüte aufbewahrt werden.']];
+const EGT_W=[['Backpulver','Natron + Säure','Sandkuchen, Muffins, Waffeln'],['Hirschhornsalz','Ammoniumhydrogencarbonat','Lebkuchen, Honigkuchen, Spekulatius'],['Pottasche','Kaliumcarbonat','Lebkuchen, Honigkuchen, Printen']];
+
+/* ---- 4. Kräuter und Gewürze ---- */
+const EGG_TIP='Ätherische Öle = Duft und Aroma. Ganze Gewürze halten länger als gemahlene. Licht- und luftgeschützt, kühl lagern, nicht über dem Herd. Frische Kräuter gründlich waschen (Pestizide).';
+const EGG_A=[
+ ['Was macht Duft und Aroma von Gewürzen aus?','ätherische Öle',['Zucker','Eiweiß','Wasser']],
+ ['Wie hoch ist der Energiegehalt von Gewürzen?','niedrig',['sehr hoch','wie bei Schokolade','wie bei Öl']],
+ ['Welche Wirkung haben Gewürze laut Arbeitsblatt?','appetitanregend, verdauungsfördernd, durchblutungsfördernd, antibakteriell',['einschläfernd und sättigend','nur färbend','gar keine']],
+ ['Wodurch wirken Kräuter verdauungsfördernd?','durch ihre Bitterstoffe',['durch ihren Zucker','durch ihr Fett','durch ihre Farbe']],
+ ['Wodurch wirken Kräuter entwässernd?','durch ihre harntreibende Wirkung',['durch Salz','durch Zucker','durch ihre grüne Farbe']],
+ ['Was kann man durch Kräuter beim Kochen einsparen?','Salz',['Wasser','Zeit','Strom']],
+ ['Welche Angebotsformen gibt es bei Kräutern?','frisch, gefroren und getrocknet',['nur frisch','nur getrocknet','nur in Tabletten']],
+ ['Wie trocknet man Kräuter?','kopfüber an einem gut belüfteten, trockenen Ort aufhängen',['in der feuchten Küche auf den Herd legen','in einer luftdichten Plastiktüte','in Wasser einlegen']],
+ ['Was verlieren getrocknete Kräuter?','Aroma, Farbe und Nährstoffe',['nichts','nur Wasser, sonst alles gleich','ihren Namen']],
+ ['Was sollte man mit frischen Kräutern tun?','gründlich waschen, Bio-Produkte bevorzugen',['nie waschen','in der Sonne lagern','sofort einfrieren, nie frisch essen']],
+ ['Wie sollten Gewürze aufbewahrt werden?','licht- und luftgeschützt an einem kühlen Platz',['offen über dem Herd','in der Sonne am Fenster','im feuchten Keller offen']],
+ ['Warum ist ein Gewürzschrank über dem Kochfeld ungeeignet?','Aufsteigende Wärme und Feuchtigkeit lassen die Gewürze schneller verderben.',['Weil man nicht hinkommt','Weil er zu teuer ist','Das ist sogar ideal.']],
+ ['Was hält länger: ganze oder gemahlene Gewürze?','ganze Gewürze',['gemahlene Gewürze','beide gleich lang','keine von beiden hält länger als einen Tag']],
+ ['Aus welchen Pflanzenteilen können Gewürze gewonnen werden?','auch aus Wurzeln und Rinden (z. B. Ingwer, Zimt)',['nur aus Blättern','nur aus Blüten','nur aus Früchten']]];
+const EGG_TF=[
+ ['Kräuter bilden eine Unterform der Gewürze.',true],['Gewürze gibt es als Einzelgewürz, Gewürzmischung, -salz, -pasten und -soßen.',true],['Es gibt im Handel frische und getrocknete Gewürze.',true],
+ ['Gemahlene Gewürze sind länger haltbar als ganze.',false,'Ganze Gewürze sind länger haltbar als gemahlene.'],['Gewürze werden nicht aus Wurzeln und Rinden gewonnen.',false,'Gewürze können auch aus Wurzeln und Rinden gewonnen werden.'],
+ ['Gewürze verändern den Geruch und das Aroma von Speisen und Getränken.',true],['Markennamen stehen für Qualität.',false,'Markennamen müssen nicht für Qualität stehen.'],
+ ['Gewürze sollten licht- und luftgeschützt an einem kühlen Platz aufbewahrt werden.',true],['Ein Gewürzschrank über dem Kochfeld ist praktisch.',false,'Über dem Kochfeld verderben Gewürze durch Wärme und Feuchtigkeit schneller.'],
+ ['Gewürze können mit Schadstoffen belastet sein.',true],['Viele Gewürze werden bestrahlt.',true],['Gewürze konnten sich früher nur Reiche leisten.',true],
+ ['Kräuter können frisch als Bund oder im Kräutertöpfchen gekauft werden.',true],['Frische Kräuter können eingefroren werden.',true],
+ ['Man kann nur mit frischen Kräutern kochen.',false,'Man kann auch mit getrockneten und tiefgekühlten Kräutern kochen.'],
+ ['Getrocknete Kräuter werden nur zu bestimmten Jahreszeiten angeboten.',false,'Getrocknete Kräuter gibt es das ganze Jahr.'],
+ ['Kräuter sind grundsätzlich nicht mit Pestiziden belastet.',false,'Kräuter sind oft mit Pestiziden belastet, deshalb gründlich waschen und Bio bevorzugen.'],
+ ['Frische Kräuter nicht waschen!',false,'Frische Kräuter gründlich waschen.'],['Kräuter besitzen eine heilende Wirkung.',true],['Getrocknete Kräuter verlieren an Aroma, Farbe und Nährstoffen.',true]];
+
+/* ---- 5. Moderne Haushaltsgeräte ---- */
+const EGH_TIP='Dampfgarer: schonend, aber nicht knusprig. Mikrowelle: Wassermoleküle drehen sich, Reibung erzeugt Wärme. Multifunktionsgerät: kann viel, aber nicht waschen oder schälen.';
+const EGH_A=[
+ ['Wie funktioniert die Mikrowelle?','Mikrowellenstrahlung dreht die Wassermoleküle hin und her, durch Reibung entsteht Wärme.',['Eine heiße Platte erhitzt den Topf von unten.','Heiße Luft wird von einem Ventilator verteilt.','Eine Flamme erhitzt das Essen.']],
+ ['Braucht die Mikrowelle Kontakt zu einer Wärmequelle?','Nein, sie funktioniert ohne Kontakt zu einer Wärmequelle.',['Ja, eine heiße Herdplatte','Ja, ein Feuer','Ja, einen Heizstab wie im Backofen']],
+ ['Welche Moleküle werden in der Mikrowelle bewegt?','Wassermoleküle',['Salzmoleküle','Luftmoleküle in der Küche','Metallmoleküle des Tellers']],
+ ['Wie entfernt man angetrocknete Verschmutzungen in der Mikrowelle?','mit Zitronendampf: Zitrone in einem Teller mit Wasser, höchste Stufe, 5 Minuten',['mit einem Metallschwamm trocken schrubben','mit Backofenspray bei laufendem Gerät','gar nicht, das ist egal']],
+ ['Wie wird der Dampfgarer nach jeder Benutzung gereinigt?','Innenraum mit einem saugenden Lappen auswischen und nachtrocknen',['mit Wasser volllaufen lassen','gar nicht','mit Sand scheuern']],
+ ['Was macht man beim Dampfgarer regelmäßig (Anzeige im Display)?','ein Reinigungsprogramm gegen Kalkrückstände',['neue Batterien einsetzen','die Tür ausbauen','Öl nachfüllen']],
+ ['Wie wird das Multifunktionsgerät (Küchenmaschine mit Kochfunktion) gereinigt?','Topf von Hand oder in der Spülmaschine, Schneidemesser ausbauen und von Hand reinigen',['alles zusammen unter fließendem Wasser mit Strom','gar nicht, es reinigt sich selbst','nur mit einem trockenen Tuch außen']]];
+const EGH_VN=[
+ ['Dampfgarer','gesundheitsfördernde Zubereitung','Vorteil'],['Dampfgarer','Geschmack, Farbe und Form bleiben erhalten','Vorteil'],['Dampfgarer','kein Anbrennen, Überkochen oder Zerkochen','Vorteil'],
+ ['Dampfgarer','verschiedene Lebensmittel gleichzeitig garen','Vorteil'],['Dampfgarer','Zeitersparnis, man kann sich um andere Aufgaben kümmern','Vorteil'],
+ ['Dampfgarer','Lebensmittel werden nicht knusprig','Nachteil'],['Dampfgarer','keine Bildung von Röstaromen','Nachteil'],
+ ['Mikrowelle','Zeitersparnis','Vorteil'],['Mikrowelle','Nährstoffe bleiben weitestgehend erhalten','Vorteil'],['Mikrowelle','vielfältig: garen, auftauen, erwärmen','Vorteil'],
+ ['Mikrowelle','spezielles Mikrowellengeschirr nötig','Nachteil'],['Mikrowelle','Gargut kann leicht zu weich werden','Nachteil'],['Mikrowelle','Speisen werden nicht gleichmäßig erwärmt','Nachteil'],
+ ['Mikrowelle','Speisen müssen abgedeckt werden','Nachteil'],['Mikrowelle','trockene Lebensmittel lassen sich nur schlecht erwärmen','Nachteil'],
+ ['Multifunktionsgerät','zerkleinern, wiegen, mahlen, kneten, rühren und erhitzen','Vorteil'],['Multifunktionsgerät','geeignet für verschiedene Garmethoden','Vorteil'],
+ ['Multifunktionsgerät','Garzeit und Gartemperatur sind genau gespeichert','Vorteil'],['Multifunktionsgerät','Rezepte sind gespeichert','Vorteil'],['Multifunktionsgerät','muss nicht durchgehend beobachtet werden','Vorteil'],
+ ['Multifunktionsgerät','kann nicht alles, z. B. nicht waschen oder schälen','Nachteil'],['Multifunktionsgerät','Zubereitungsmenge ist eingeschränkt','Nachteil'],
+ ['Multifunktionsgerät','Reinigung ist aufwändig','Nachteil'],['Multifunktionsgerät','kein Spielraum für Kreativität','Nachteil']];
+
+/* ---- 6. Wiederholung 7. Klasse: Nährstoffe und Energiebilanz ---- */
+const EGN_TIP='Baustoffe: Wasser, Eiweiß, Mineralstoffe. Brennstoffe: Kohlenhydrate, Fette, Eiweiß. Wirkstoffe: Vitamine, Mineralstoffe. Gesamtenergiebedarf = Grundumsatz + Leistungsumsatz.';
+const EGN_S=[['Wasser','Baustoffe'],['Kohlenhydrate','Brennstoffe'],['Fette','Brennstoffe'],['Vitamine','Wirkstoffe']];
+const EGN_C=['Baustoffe','Brennstoffe','Wirkstoffe'];
+const EGN_A=[
+ ['Wozu dienen Baustoffe?','zum Aufbau, Erhalt und zur Erneuerung von Körperzellen',['Sie liefern vor allem Energie für Bewegung und Wärme.','Sie schützen vor Krankheiten und regeln Körpervorgänge.','Sie regen die Darmbewegung an.']],
+ ['Wozu dienen Brennstoffe?','Sie liefern dem Körper vor allem Energie (Bewegung und Wärme).',['zum Aufbau von Körperzellen','Sie regen die Darmbewegung an.','Sie schützen vor Krebs.']],
+ ['Wozu dienen Wirkstoffe (Schutz- und Reglerstoffe)?','Sie schützen vor Krankheiten (Immunsystem) und regeln Körpervorgänge.',['Sie liefern viel Energie.','Sie sättigen.','Sie bauen Muskeln auf.']],
+ ['Welcher Nährstoff ist Baustoff UND Brennstoff?','Eiweiß',['Vitamine','Wasser','Fette']],
+ ['Welcher Nährstoff ist Baustoff UND Wirkstoff?','Mineralstoffe',['Kohlenhydrate','Fette','Wasser']],
+ ['Nenne ein Beispiel für einen Ballaststoff.','Cellulose',['Vitamin C','Eiweiß','Kochsalz']],
+ ['Was bewirken Ballaststoffe?','Sie regen die Darmbewegung an, binden freie Radikale und sättigen.',['Sie liefern viel Energie.','Sie bauen Muskeln auf.','Sie machen müde.']],
+ ['Welche gehören zu den sekundären Pflanzenstoffen?','Carotinoide, Sulfide, Flavonoide, Phenole',['Eiweiß, Fett, Kohlenhydrate','Cellulose und Stärke','Natron und Säure']],
+ ['Was bewirken sekundäre Pflanzenstoffe?','Sie fördern die Gesundheit und schützen z. B. vor Krebs, Herz-Kreislauf-Erkrankungen und stärken das Immunsystem.',['Sie liefern die meiste Energie.','Sie machen Lebensmittel haltbar.','Sie sind schädlich.']],
+ ['Woraus setzt sich der Gesamtenergiebedarf zusammen?','Grundumsatz + Leistungsumsatz',['Frühstück + Mittagessen','Eiweiß + Fett','Schlaf + Sport']],
+ ['Was ist der Grundumsatz?','die Energie, die man in 24 Stunden bei völliger Ruhe verbraucht',['die Energie beim Sport','die Energie im Essen','die Energie zum Verdauen von Süßem']],
+ ['Wofür braucht der Körper den Grundumsatz?','für grundlegende Funktionen wie Atmung, Herztätigkeit und Körpertemperatur',['nur für Sport','für das Denken in der Schule','für das Wachsen der Haare']],
+ ['Wovon hängt der Grundumsatz ab?','Alter, Geschlecht, Größe und Gewicht',['Haarfarbe und Augenfarbe','Lieblingsessen','Wohnort']],
+ ['Was passiert mit dem Grundumsatz im Alter?','Er sinkt.',['Er steigt.','Er bleibt genau gleich.','Er verschwindet.']],
+ ['Warum ist der Grundumsatz bei Männern höher als bei Frauen gleichen Gewichts?','wegen der größeren Muskelmasse',['weil Männer mehr essen','weil Männer größer sind','das stimmt nicht']],
+ ['Was kann den Grundumsatz steigern?','Stress oder Krankheiten',['bestimmte Medikamente wie Schmerzmittel','Schlaf','Ruhe']],
+ ['Was kann den Grundumsatz senken?','bestimmte Medikamente, z. B. Schmerzmittel',['Stress','Krankheiten','Kälte']],
+ ['In welche zwei Teile unterscheidet man den Leistungsumsatz?','Arbeitsumsatz und Freizeitumsatz',['Grundumsatz und Ruheumsatz','Frühstück und Abendessen','Eiweiß und Fett']],
+ ['Was steigert den Leistungsumsatz?','körperliche Betätigung, niedrige Außentemperatur und vermehrte Gehirntätigkeit',['Schlafen','hohe Außentemperatur und Ruhe','Fernsehen im Liegen']]];
+
+Object.assign(GEN,{
+ egkaffee(l){const r=Math.random(),tip=EGK_TIP;
+  if(l===1)return egMc(fresh(EGK_A.slice(0,26)),tip);
+  if(l===2){if(r<.25)return egSort(fresh(EGK_N),EGK_NC,'Zu welcher Dimension der Nachhaltigkeit gehört „#“?','Wirtschaft: saisonal und regional kaufen. Umwelt: Klima, Ressourcen, Artenvielfalt, Öko-Anbau. Sozial: Bildung, Armut bekämpfen, Wohlstand für alle.');
+   if(r<.35)return egOrder('Lege die drei größten Kaffee-Exporteure der Grafik (2014) der Reihe nach, Platz 1 zuerst:',EGK_EXP.slice(0,3),'Brasilien ist mit Abstand vorne, dann Vietnam, dann Kolumbien.',['Äthiopien','Indien']);
+   return egMc(fresh(r<.7?EGK_A:EGK_B),tip);}
+  if(r<.25)return egOrder('Von der Ernte bis zur Röstung: Lege die Arbeitsschritte in die richtige Reihenfolge.',EGK_STEPS,'Erst ernten, dann Pulpe weg, gären lassen, trocknen, sortieren, in Jutesäcken verschicken. Geröstet wird erst im Konsumentenland.');
+  if(r<.35)return egOrder('Lege die sechs größten Kaffee-Exporteure (Grafik 2014) der Reihe nach, Platz 1 zuerst:',EGK_EXP,'Brasilien, Vietnam, Kolumbien, Indonesien, Indien, Honduras.');
+  if(r<.5)return egSort(fresh(EGK_N),EGK_NC,'Zu welcher Dimension der Nachhaltigkeit gehört „#“?',tip);
+  return egMc(fresh(EGK_B),tip);
+ },
+ eglfgb(l){const r=Math.random(),tip=EGL_TIP;
+  if(l===1)return egMc(fresh(EGL_A.slice(0,16)),tip);
+  if(r<.2){const [g,ok]=fresh(EGL_BG);return {kind:'mc',q:`Ist „${g}“ laut Arbeitsblatt ein Bedarfsgegenstand, der unter das LFGB fällt?`,opts:ok?['ja','nein']:['nein','ja'],tip:'Bedarfsgegenstände kommen mit Körper oder Lebensmitteln in Kontakt: Kosmetika, Spielwaren, Geschirr, Reinigungs- und Waschmittel, Scherzartikel. Nicht: Arzneimittel, Zimmerpflanzen, Möbel, Schulbedarf.',erk:`„${esc(g)}“: <b>${ok?'ja':'nein'}</b>.`};}
+  if(r<.4){if(l===3)return egOrder('Die Kühlkette: Lege die Glieder in die richtige Reihenfolge.',EGL_KK.map(x=>x[0]),'Vom Feld in die Fabrik, dann Großhandel, Supermarkt, nach Hause.');
+   const [n,d]=fresh(EGL_KK);return {kind:'mc',q:`Kühlkette: Welches Glied ist das? „${d}“`,opts:[n,...EGL_KK.filter(x=>x[0]!==n).map(x=>x[0]).slice(0,3)],tip:'Erzeuger → Verarbeitungsbetrieb (−40 °C) → Großhandel (bis −30 °C) → Einzelhandel (−18 °C) → Privathaushalt (−18 °C)',erk:`Richtig: <b>${esc(n)}</b>.`};}
+  if(r<.5)return egMc(fresh([['Warum muss die Kühlkette eingehalten werden?','Sonst können sich unerwünschte Keime ungehindert vermehren.',['Sonst schmeckt es zu süß.','Sonst wird die Verpackung nass und unschön.','Das ist nur eine Empfehlung der Werbung.']],
+   ['Bei welcher Temperatur wird im Verarbeitungsbetrieb schockgefroren?','−40 °C',['−18 °C','0 °C','−4 °C']],['Bei welcher Temperatur lagert Tiefkühlware im Supermarkt und zu Hause?','−18 °C',['−40 °C','+4 °C','0 °C']],
+   ['Wie soll man Tiefkühlware vom Supermarkt nach Hause bringen?','möglichst in der Kühltasche',['offen im warmen Auto','in der Sonne','Das ist egal.']]]),'Kühlkette: −40 °C schockgefrieren, Großhandel bis −30 °C, Supermarkt und Zuhause −18 °C.');
+  return egMc(fresh(l===2?EGL_A:EGL_A.slice(9)),tip);
+ },
+ egteig(l){const r=Math.random(),tip=EGT_TIP;
+  if(l===1)return egMc(fresh(EGT_A.slice(0,14)),tip);
+  if(r<.3){const [a,b]=fresh(EGT_M);return {kind:'mc',q:`Aufbewahrung: Wie geht der Satz weiter? „${a}“`,opts:[b,...shuffle(EGT_M.filter(x=>x[1]!==b)).slice(0,3).map(x=>x[1])],tip:'Hefegebäck: frisch essen, wird nach einem Tag zäh, luftdichte Dose oder einfrieren. Sauerteigbrot: hält einige Tage, Brotkasten, keine Plastiktüte.',erk:`${esc(a)} <b>${esc(b)}</b>`};}
+  if(r<.5){const w=fresh(EGT_W),as=r<.4;return {kind:'mc',q:as?`Welches Backtriebmittel ist das? Inhaltsstoff: ${w[1]}`:`Welches Backtriebmittel passt zu: ${w[2]}?`,opts:as?[w[0],...EGT_W.filter(x=>x!==w).map(x=>x[0])]:[w[0],...EGT_W.filter(x=>x!==w).map(x=>x[0]),'Hefe'],tip,erk:`<b>${w[0]}</b>: ${w[1]}, z. B. ${w[2]}.`};}
+  return egMc(fresh(EGT_A),tip);
+ },
+ egkraut(l){const r=Math.random(),tip=EGG_TIP;
+  if(l===1&&r<.6||l===2&&r<.4)return egMc(fresh(EGG_A),tip);
+  return egTf(fresh(EGG_TF),tip,'Kräuter und Gewürze');
+ },
+ eggeraet(l){const r=Math.random(),tip=EGH_TIP;
+  if(l===1&&r<.5||r<.3)return egMc(fresh(EGH_A),tip);
+  const [g,s,v]=fresh(EGH_VN);
+  if(l===3&&r<.6){const gs=['Dampfgarer','Mikrowelle','Multifunktionsgerät'];return {kind:'mc',q:`Zu welchem Gerät passt dieser ${v}? „${s}“`,opts:[g,...gs.filter(x=>x!==g)],tip,erk:`<b>${g}</b>, ${v}: ${esc(s)}.`};}
+  return {kind:'mc',q:`${g}: Vorteil oder Nachteil? „${s}“`,opts:[v,v==='Vorteil'?'Nachteil':'Vorteil'],tip,erk:`Das ist ein <b>${v}</b> von ${g==='Mikrowelle'?'der':'dem'} ${g}.`};
+ },
+ egnaehr(l){const r=Math.random(),tip=EGN_TIP;
+  if(l>=2&&r<.3){const [n,c]=fresh(EGN_S);return {kind:'mc',q:`Zu welcher Gruppe gehört der Nährstoff „${n}“?`,opts:[c,...EGN_C.filter(x=>x!==c)],tip,erk:`${n}: <b>${c}</b>.`};}
+  if(l===3&&r<.55){const kg=pick([40,45,50,55,60,65,70]),h=pick([1,24]);const a=4*kg*h;
+   return {kind:'num',q:h===1?`Grundumsatz ungefähr 4 kJ pro Stunde und kg Körpergewicht. Wie viel kJ braucht eine Person mit ${kg} kg in 1 Stunde?`:`Grundumsatz ungefähr 4 kJ pro Stunde und kg Körpergewicht. Wie viel kJ braucht eine Person mit ${kg} kg an einem ganzen Tag (24 h)?`,unit:'kJ',a,tip:'Rechne 4 · Körpergewicht · Stunden.',erk:`4 kJ · ${kg} kg${h>1?' · 24 h':''} = <b>${zahl(a)} kJ</b>`};}
+  return egMc(fresh(EGN_A),tip);
+ }
+});
+UEB.leonie.unshift(
+ {id:'u-egkaffee',gen:'egkaffee',fach:'Ernährung',titel:'Kaffee: Fair Trade, Anbau, Sorten, Röstung',kurz:'Stationen 1–7: Fairer Handel, Nachhaltigkeit, Koffein, Kaffeegürtel, Arabica/Robusta, Ernte bis Röstung, Aufbewahrung',grp:'probe',check:null},
+ {id:'u-eglfgb',gen:'eglfgb',fach:'Ernährung',titel:'Lebensmittelrecht und Kühlkette',kurz:'LFGB-Ziele, Lebensmittelkontrolle, Etikett, MHD oder Verbrauchsdatum, Grundpreis, Kühlkette',grp:'probe',check:null},
+ {id:'u-egteig',gen:'egteig',fach:'Ernährung',titel:'Teiglockerung: Hefe, Sauerteig, Backpulver',kurz:'biologisch und chemisch, Hirschhornsalz, Pottasche, Aufbewahrung von Gebäck',grp:'probe',check:null},
+ {id:'u-egkraut',gen:'egkraut',fach:'Ernährung',titel:'Kräuter und Gewürze',kurz:'ätherische Öle, Wirkung, richtig lagern, richtig oder falsch?',grp:'probe',check:null},
+ {id:'u-eggeraet',gen:'eggeraet',fach:'Ernährung',titel:'Dampfgarer, Mikrowelle, Multifunktionsgerät',kurz:'Wie funktioniert die Mikrowelle? Vor- und Nachteile, Reinigung',grp:'probe',check:null},
+ {id:'u-egnaehr',gen:'egnaehr',fach:'Ernährung',titel:'Wiederholung: Nährstoffe und Energiebilanz',kurz:'Bau-, Brenn-, Wirkstoffe, Ballaststoffe, Grundumsatz und Leistungsumsatz (7. Klasse)',grp:'probe',check:null});
+GRP.probe='Probe Ernährung und Gesundheit am Mi 13.01.';
 /* ---------- Versand an Google-Tabelle ---------- */
 const SYNC_KEY='lernstand-sync-v1';
 function syncCfg(){try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}}
